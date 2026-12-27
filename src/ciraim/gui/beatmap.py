@@ -1,11 +1,14 @@
 import math
+import time
 from dataclasses import dataclass
 from typing import Literal
 
 import pyray as rl
+from pypresence.types import ActivityType
 
 from ciraim.beatmaps import Beatmap, load_beatmap
 from ciraim.note import Note
+from ciraim.rpc import RPCUpdate, rpc_queue
 
 
 @dataclass
@@ -18,6 +21,8 @@ class BeatmapHUD:
 
     combo_colours: list[rl.Color]
     all_notes: list[Note]
+
+    rpc_object: RPCUpdate
 
     combo_colour: int = 0
     state: Literal["started", "playing", "paused", "dead", "finished"] = "started"
@@ -51,6 +56,7 @@ class BeatmapHUD:
     @staticmethod
     def load_song(song: str) -> "BeatmapHUD":
         beatmap = load_beatmap(song)
+        music = rl.load_music_stream(beatmap.music_file)
         background_image = rl.load_image(beatmap.background_file)
         blurred_background_image = rl.load_image(beatmap.background_file)
         rl.image_resize(
@@ -61,7 +67,7 @@ class BeatmapHUD:
         rl.image_blur_gaussian(blurred_background_image, 6)
         beatmap_hud = BeatmapHUD(
             beatmap,
-            rl.load_music_stream(beatmap.music_file),
+            music,
             background_image,
             blurred_background_image,
             rl.load_texture_from_image(background_image),
@@ -73,11 +79,24 @@ class BeatmapHUD:
             or [rl.GOLD, rl.WHITE, rl.BEIGE],
             [],
             approach_ms=round(1000 - beatmap.osu_file.ar * 50),
+            rpc_object={
+                "activity_type": ActivityType.PLAYING,
+                "state": "Catching notes in ciraim",
+                "details": f"Playing {beatmap.osu_file.title} by {beatmap.osu_file.artist}",
+                "large_image": f"https://assets.ppy.sh/beatmaps/{beatmap.osu_file.beatmap_set_id}/covers/list@2x.jpg",
+                "small_image": "ciraim_logo",
+                "large_text": f"{beatmap.osu_file.title} by {beatmap.osu_file.artist}",
+                "small_text": "Catching notes in ciraim",
+                "start": None,
+                "end": None,
+            },
         )
         beatmap_hud.music.looping = False
         beatmap_hud.load_notes()
 
-        print(len(beatmap_hud.all_notes))
+        beatmap_hud.send_rpc(True)
+
+        # print(len(beatmap_hud.all_notes))
 
         return beatmap_hud
 
@@ -86,6 +105,20 @@ class BeatmapHUD:
         rl.unload_music_stream(self.music)
         rl.unload_image(self.background_image)
         rl.unload_image(self.blurred_background_image)
+
+    def send_rpc(self, no_time=False):
+        rpc_object = self.rpc_object.copy()
+        if no_time:
+            rpc_object["start"] = None
+            rpc_object["end"] = None
+        else:
+            rpc_object["start"] = round(
+                (time.time() - rl.get_music_time_played(self.music)) * 1000
+            )
+            rpc_object["end"] = round(
+                (time.time() + rl.get_music_time_length(self.music)) * 1000
+            )
+        rpc_queue.put(rpc_object)
 
     def draw(self):
         rl.update_music_stream(self.music)
@@ -96,12 +129,16 @@ class BeatmapHUD:
             if self.state == "started":
                 rl.play_music_stream(self.music)
                 self.state = "playing"
+                # self.send_rpc()
             elif self.state == "playing":
                 rl.pause_music_stream(self.music)
                 self.state = "paused"
+                # self.send_rpc(True)
             elif self.state == "paused":
                 rl.resume_music_stream(self.music)
                 self.state = "playing"
+                # self.send_rpc()
+
             print("State changed to:", self.state)
 
         rl.draw_texture_pro(
@@ -126,7 +163,7 @@ class BeatmapHUD:
             t = note.hit_object.start_time - now_ms
             r = t / self.approach_ms
             if r > 0.8:
-                continue
+                r = 0.8
             radius = self.circle_radius - r * self.circle_radius
             rl.draw_ring(
                 (rl.get_screen_width() // 2, rl.get_screen_height() // 2),

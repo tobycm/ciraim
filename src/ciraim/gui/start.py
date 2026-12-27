@@ -5,20 +5,34 @@ import pyray as rl
 
 @dataclass
 class StartHUD:
-    started: bool = False
-    timer: float = 3.0
+    title: str
+    artist: str
+    creator: str
 
     def draw(self):
+        text = f"{self.title}\n{self.artist}"
+        rl.draw_text(
+            text,
+            10,
+            10,
+            20,
+            rl.WHITE,
+        )
 
-        if self.timer > 0:
-            rl.draw_text(
-                "Press SPACE to start",
-                rl.get_screen_width() // 2
-                - rl.measure_text("Press SPACE to start", 32) // 2,
-                10,
-                32,
-                rl.color_alpha(rl.WHITE, self.timer / 3.0),
-            )
+        text = f"Mapped by {self.creator}"
+        rl.draw_text(
+            text,
+            rl.get_screen_width() - 10 - rl.measure_text(text, 20),
+            10,
+            20,
+            rl.WHITE,
+        )
 
-        if self.started:
-            self.timer -= rl.get_frame_time()
+        rl.draw_text(
+            "Press SPACE to start",
+            rl.get_screen_width() // 2
+            - rl.measure_text("Press SPACE to start", 32) // 2,
+            rl.get_screen_height() // 2 - 16,
+            32,
+            rl.WHITE,
+        )
