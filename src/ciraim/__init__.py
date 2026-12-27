@@ -12,6 +12,7 @@ from ciraim.note import Note
 # width = 1280
 # height = 720
 
+# benched with Centipede Knife Party 6361 notes
 
 print("Hello from ciraim!")
 
@@ -50,6 +51,8 @@ volume_hud.update()
 
 while not rl.window_should_close():
     rl.begin_drawing()
+
+    rl.draw_rectangle(0, 0, rl.get_screen_width(), rl.get_screen_height(), rl.BLACK)
 
     now = rl.get_music_time_played(beatmap_hud.music)
 
