@@ -7,3 +7,4 @@ class Score:
     total_notes: int
     max_combo: int
     accuracy: float
+    grade: str

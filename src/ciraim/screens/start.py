@@ -5,12 +5,9 @@ from typing import override
 import pyray as rl
 
 from ciraim.beatmaps import Beatmap
-from ciraim.context import AppContext
-from ciraim.gui.beatmap_card import BeatmapCardHUD
+from ciraim.context import AppContext, Screen
 from ciraim.gui.progress import ProgressHUD
 from ciraim.gui.start_play_circle import StartPlayCircleHUD
-from ciraim.screens import Screen
-from ciraim.screens.song_select import SongSelectScreen
 from ciraim.utils import centipede, draw_cover, mouse_angle
 
 
@@ -29,7 +26,7 @@ class StartScreen(Screen):
 
     progress_hud: ProgressHUD
 
-    starting_music_timer: float = 2.0
+    starting_music_timer: float = 0.0
 
     @staticmethod
     def create(beatmap: Beatmap) -> "StartScreen":
@@ -58,6 +55,7 @@ class StartScreen(Screen):
             background=background,
             play_circle=StartPlayCircleHUD(beatmap.combo_colours, beatmap.load_notes()),
             progress_hud=ProgressHUD(),
+            starting_music_timer=0.1,
         )
 
     @override
@@ -96,7 +94,7 @@ class StartScreen(Screen):
             self.beatmap.combo_colours, self.beatmap.load_notes()
         )
 
-        self.starting_music_timer = 2.0
+        self.starting_music_timer = 0.1
 
     @override
     def update(self, context: AppContext):
@@ -198,16 +196,7 @@ class StartScreen(Screen):
         )
 
         if clicked:
-            context.switch_screen(
-                SongSelectScreen(
-                    [
-                        BeatmapCardHUD.create(
-                            context.beatmaps_manager.load_beatmap(song)
-                        )
-                        for song in context.beatmaps_manager.search_beatmaps()
-                    ]
-                )
-            )
+            context.switch_to_song_select(self.beatmap)
             return
 
         rl.draw_rectangle_gradient_h(

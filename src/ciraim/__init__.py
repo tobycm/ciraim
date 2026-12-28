@@ -7,9 +7,9 @@ from ciraim.beatmaps import BeatmapsManager
 from ciraim.context import AppContext
 from ciraim.gui.volume import VolumeHUD
 from ciraim.rpc import discord_rpc_worker
-from ciraim.score import Score
 from ciraim.screens.song_select import SongSelectScreen
 from ciraim.screens.start import StartScreen
+from ciraim.settings import Settings
 from ciraim.utils import centipede
 
 # width = 1280
@@ -48,12 +48,14 @@ random_song = random.choice(
 
 beatmap = beatmaps_manager.load_beatmap(random_song)
 
+start_screen = StartScreen.create(beatmap)
+start_screen.starting_music_timer = 2.0
 
 ctx = AppContext(
     VolumeHUD([], [], 25),
     beatmaps_manager=beatmaps_manager,
-    last_score=Score(0, 0, 0, 0.0),
-    screen=StartScreen.create(beatmap),
+    screen=start_screen,
+    settings=Settings(),
 )
 
 ctx.screen.on_enter(ctx)
@@ -75,10 +77,7 @@ while not rl.window_should_close():
         ctx.volume_hud.reset_timer()
 
     # alt+enter for toggle fullscreen
-    if (
-        rl.is_key_down(rl.KeyboardKey.KEY_LEFT_ALT)
-        or rl.is_key_down(rl.KeyboardKey.KEY_RIGHT_ALT)
-    ) and rl.is_key_pressed(rl.KeyboardKey.KEY_ENTER):
+    if rl.is_key_pressed(rl.KeyboardKey.KEY_F11):
         if rl.is_window_maximized():
             rl.restore_window()
         else:
@@ -105,6 +104,8 @@ while not rl.window_should_close():
 
         if new_maps:
             ctx.beatmaps_manager.search_beatmaps()
+            if isinstance(ctx.screen, SongSelectScreen):
+                ctx.switch_to_song_select(ctx.screen.beatmap)
 
         rl.unload_dropped_files(dropped)
 
@@ -113,8 +114,6 @@ while not rl.window_should_close():
     rl.clear_background(rl.BLACK)
 
     ctx.draw()
-
-    ctx.volume_hud.draw()
 
     # rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
 
@@ -139,3 +138,7 @@ rl.unload_texture(cursor)
 
 rl.close_audio_device()
 rl.close_window()
+
+
+def main():
+    pass

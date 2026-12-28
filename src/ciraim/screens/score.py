@@ -4,14 +4,16 @@ from typing import override
 import pyray as rl
 
 from ciraim.beatmaps import Beatmap
-from ciraim.context import AppContext
-from ciraim.screens import Screen
+from ciraim.context import AppContext, Screen
+from ciraim.score import Score
 from ciraim.utils import draw_cover
 
 
 @dataclass
 class ScoreScreen(Screen):
     beatmap: Beatmap
+
+    score: Score
 
     congrats: rl.Sound
 
@@ -20,7 +22,7 @@ class ScoreScreen(Screen):
     yay_played: bool = False
 
     @staticmethod
-    def create(beatmap: Beatmap) -> "ScoreScreen":
+    def create(beatmap: Beatmap, score: Score) -> "ScoreScreen":
 
         background_image = (
             rl.load_image(beatmap.background)
@@ -44,6 +46,7 @@ class ScoreScreen(Screen):
 
         return ScoreScreen(
             beatmap=beatmap,
+            score=score,
             congrats=rl.load_sound("resources/sounds/yay.mp3"),
             background=background,
         )
@@ -67,44 +70,126 @@ class ScoreScreen(Screen):
 
         rl.draw_text(
             "Beatmap finished!",
-            rl.get_screen_width() // 2 - rl.measure_text("Beatmap finished!", 64) // 2,
-            rl.get_screen_height() // 2 - 128,
+            50,
+            50,
             64,
             rl.WHITE,
         )
 
-        text = f"Hits: {context.last_score.hits}/{context.last_score.total_notes}"
+        text = f"Hits: {self.score.hits}/{self.score.total_notes}"
+        text += f"\nBest Combo: {self.score.max_combo}"
+        text += f"\nAccuracy: {self.score.accuracy:.2f}%"
+        text += f"\n{self.beatmap.osu.title} - {self.beatmap.osu.artist}"
+        text += f"\nMapped by {self.beatmap.osu.creator}"
+
         rl.draw_text(
             text,
-            rl.get_screen_width() // 2 - rl.measure_text(text, 20) // 2,
-            rl.get_screen_height() // 2 - 20,
-            20,
-            rl.WHITE,
-        )
-        text = f"Best Combo: {context.last_score.max_combo}"
-        rl.draw_text(
-            text,
-            rl.get_screen_width() // 2 - rl.measure_text(text, 20) // 2,
-            rl.get_screen_height() // 2 + 20,
-            20,
+            50,
+            50 + 64 + 20,
+            24,
             rl.WHITE,
         )
 
-        text = f"{self.beatmap.osu.title} - {self.beatmap.osu.artist}"
         rl.draw_text(
-            text,
-            rl.get_screen_width() // 2 - rl.measure_text(text, 20) // 2,
-            rl.get_screen_height() // 2 + 60,
-            20,
+            self.score.grade,
+            rl.get_screen_width() - rl.measure_text(self.score.grade, 256) - 50,
+            50,
+            256,
+            rl.GOLD
+            if self.score.grade == "S"
+            else rl.GREEN
+            if self.score.grade == "A"
+            else rl.WHITE,
+        )
+
+        self.draw_replay_button(context)
+        self.draw_back_button(context)
+
+    def draw_replay_button(self, context: AppContext):
+        replay_button = rl.Rectangle(
+            rl.get_screen_width() - 200 - 50,
+            rl.get_screen_height() - 70 - 50,
+            200,
+            70,
+        )
+
+        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), replay_button)
+        clicked = hovered and rl.is_mouse_button_pressed(
+            rl.MouseButton.MOUSE_BUTTON_LEFT
+        )
+
+        if clicked:
+            context.switch_to_gameplay(self.beatmap)
+            return
+
+        rl.draw_rectangle(
+            int(replay_button.x),
+            int(replay_button.y),
+            int(replay_button.width),
+            int(replay_button.height),
+            rl.SKYBLUE,
+        )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                replay_button,
+                8,
+                rl.WHITE,
+            )
+
+        rl.draw_text(
+            "Replay",
+            int(
+                replay_button.x
+                + replay_button.width // 2
+                - rl.measure_text("Replay", 48) // 2
+            ),
+            int(replay_button.y + replay_button.height // 2 - 48 // 2),
+            48,
             rl.WHITE,
         )
 
-        text = f"Mapped by {self.beatmap.osu.creator}"
+    def draw_back_button(self, context: AppContext):
+        back_button = rl.Rectangle(
+            rl.get_screen_width() - 200 - 50 - 200 - 20,
+            rl.get_screen_height() - 70 - 50,
+            200,
+            70,
+        )
+
+        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), back_button)
+        clicked = hovered and rl.is_mouse_button_pressed(
+            rl.MouseButton.MOUSE_BUTTON_LEFT
+        )
+
+        if clicked:
+            context.switch_to_song_select(self.beatmap)
+            return
+
+        rl.draw_rectangle(
+            int(back_button.x),
+            int(back_button.y),
+            int(back_button.width),
+            int(back_button.height),
+            rl.ORANGE,
+        )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                back_button,
+                8,
+                rl.WHITE,
+            )
+
         rl.draw_text(
-            text,
-            rl.get_screen_width() // 2 - rl.measure_text(text, 20) // 2,
-            rl.get_screen_height() // 2 + 100,
-            20,
+            "Back",
+            int(
+                back_button.x
+                + back_button.width // 2
+                - rl.measure_text("Back", 48) // 2
+            ),
+            int(back_button.y + back_button.height // 2 - 48 // 2),
+            48,
             rl.WHITE,
         )
 

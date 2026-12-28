@@ -226,3 +226,6 @@ __marimo__/
 
 # Beatmaps
 resources/beatmaps/
+
+# local uv
+.uv/

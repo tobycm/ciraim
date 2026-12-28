@@ -5,14 +5,12 @@ import pyray as rl
 from pypresence.types import ActivityType
 
 from ciraim.beatmaps import Beatmap
-from ciraim.context import AppContext
+from ciraim.context import AppContext, Screen
 from ciraim.gui.combo import ComboHUD
 from ciraim.gui.hp import HPHUD
 from ciraim.gui.play_circle import PlayCircleHUD
 from ciraim.gui.progress import ProgressHUD
 from ciraim.score import Score
-from ciraim.screens import Screen
-from ciraim.screens.score import ScoreScreen
 from ciraim.utils import draw_cover, mouse_angle
 
 
@@ -119,18 +117,35 @@ class GameplayScreen(Screen):
 
         rl.play_music_stream(self.music)
 
+    def grade(self, accuracy: float) -> str:
+        if accuracy == 100.0:
+            return "S"
+        if accuracy >= 95.0:
+            return "A+"
+        if accuracy >= 90.0:
+            return "A"
+        if accuracy >= 80.0:
+            return "B"
+        if accuracy >= 70.0:
+            return "C"
+        return "D"
+
     @override
     def update(self, context: AppContext):
         rl.update_music_stream(self.music)
 
         if not rl.is_music_stream_playing(self.music) and self.playing:
-            context.last_score = Score(
+            accuracy = self.combo_hud.notes_hit / len(self.play_circle.notes) * 100
+
+            score = Score(
                 self.combo_hud.notes_hit,
                 len(self.play_circle.notes),
                 self.combo_hud.best_combo,
-                self.combo_hud.notes_hit / len(self.play_circle.notes),
+                accuracy,
+                self.grade(accuracy),
             )
-            context.switch_screen(ScoreScreen.create(self.beatmap))
+
+            context.switch_to_score(self.beatmap, score)
 
         if not self.playing:
             return

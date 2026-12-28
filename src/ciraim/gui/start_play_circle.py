@@ -59,10 +59,10 @@ class StartPlayCircleHUD:
         rl.draw_ring(
             (0, rl.get_screen_height() // 2),
             circle_radius - 2,
-            circle_radius,
+            circle_radius + 2,
             0,
             360,
-            64,
+            256,
             rl.WHITE,
         )
         rl.draw_ring(

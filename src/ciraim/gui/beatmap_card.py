@@ -5,7 +5,6 @@ import pyray as rl
 
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext
-from ciraim.screens.gameplay import GameplayScreen
 from ciraim.utils import draw_cover
 
 if TYPE_CHECKING:
@@ -16,15 +15,12 @@ if TYPE_CHECKING:
 class BeatmapCardHUD:
     beatmap: Beatmap
 
-    music: rl.Music
-
     background: rl.Texture
 
     last_click: float = 0.0
 
     @staticmethod
     def create(beatmap: Beatmap) -> "BeatmapCardHUD":
-        music = rl.load_music_stream(beatmap.music)
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None
@@ -51,14 +47,14 @@ class BeatmapCardHUD:
 
         background = rl.load_texture_from_image(background_image)
         rl.unload_image(background_image)
-        return BeatmapCardHUD(beatmap=beatmap, music=music, background=background)
+        return BeatmapCardHUD(beatmap=beatmap, background=background)
 
     # each card is 360x360
     # picture is top half
 
     def draw(
         self,
-        context: AppContext,
+        context: "AppContext",
         song_select: "SongSelectScreen",
         center_pos: tuple[int, int],
     ):
@@ -73,25 +69,16 @@ class BeatmapCardHUD:
         )
 
         if clicked:
-            if song_select.current_music is not None:
-                rl.stop_music_stream(song_select.current_music)
-                context.volume_hud.musics.remove(song_select.current_music)
+            song_select.new_select(context, self.beatmap)
 
             # double click
             if rl.get_time() - self.last_click < 0.4:
-                context.switch_screen(GameplayScreen.create(self.beatmap))
+                context.switch_to_gameplay(self.beatmap)
                 return
-
-            song_select.background = self.background
 
             self.last_click = rl.get_time()
 
-            song_select.current_music = self.music
-            context.volume_hud.musics.append(self.music)
-            context.volume_hud.update()
-            rl.play_music_stream(song_select.current_music)
-
-        rl.draw_rectangle_rec(card, rl.DARKGRAY if not hovered else rl.GRAY)
+        rl.draw_rectangle_rec(card, rl.DARKGRAY)
 
         # draw beatmap background
         image_rectangle = rl.Rectangle(left_x, top_y, 360, 180)
@@ -102,7 +89,7 @@ class BeatmapCardHUD:
             wrapped = ""
             current = text
 
-            max_length_per_line = 25
+            max_length_per_line = 24
 
             while True:
                 if len(current) > max_length_per_line:
@@ -122,8 +109,10 @@ class BeatmapCardHUD:
         text += f"Difficulty: {self.beatmap.difficulty()}*"
 
         # draw beatmap info
-        rl.draw_text(text, int(left_x + 10), int(center_pos[1] + 20), 20, rl.WHITE)
+        rl.draw_text(text, int(left_x + 20), int(center_pos[1] + 20), 20, rl.WHITE)
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(card, 8, rl.WHITE)
 
     def unload(self):
         rl.unload_texture(self.background)
-        rl.unload_music_stream(self.music)

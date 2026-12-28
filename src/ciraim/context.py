@@ -1,12 +1,34 @@
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from queue import Queue
 
+import pyray as rl
+
 import ciraim.rpc
-from ciraim.beatmaps import BeatmapsManager
+from ciraim.beatmaps import Beatmap, BeatmapsManager
 from ciraim.gui.volume import VolumeHUD
 from ciraim.rpc import RPCUpdate
 from ciraim.score import Score
-from ciraim.screens import Screen
+from ciraim.settings import Settings
+
+
+@dataclass
+class Screen(ABC):
+    @abstractmethod
+    def on_enter(self, context: "AppContext"):
+        pass
+
+    @abstractmethod
+    def update(self, context: "AppContext"):
+        pass
+
+    @abstractmethod
+    def draw(self, context: "AppContext"):
+        pass
+
+    @abstractmethod
+    def on_exit(self, context: "AppContext"):
+        pass
 
 
 @dataclass
@@ -14,8 +36,7 @@ class AppContext:
     volume_hud: VolumeHUD
     beatmaps_manager: BeatmapsManager
     screen: Screen
-
-    last_score: Score
+    settings: Settings
 
     current_beatmap_index: int = 0
 
@@ -25,10 +46,36 @@ class AppContext:
 
     # remember to call on_enter for the first screen when using this context
 
+    def apply_settings(self):
+        self.volume_hud.update(self.settings.volume)
+
+        rl.set_target_fps(self.settings.fps)
+
     def switch_screen(self, screen: Screen):
         self.screen.on_exit(self)
         self.screen = screen
         self.screen.on_enter(self)
 
+    def switch_to_start(self, beatmap: Beatmap):
+        from ciraim.screens.start import StartScreen
+
+        self.switch_screen(StartScreen.create(beatmap))
+
+    def switch_to_song_select(self, beatmap: Beatmap):
+        from ciraim.screens.song_select import SongSelectScreen
+
+        self.switch_screen(SongSelectScreen.create(self, beatmap))
+
+    def switch_to_gameplay(self, beatmap: Beatmap):
+        from ciraim.screens.gameplay import GameplayScreen
+
+        self.switch_screen(screen=GameplayScreen.create(beatmap))
+
+    def switch_to_score(self, beatmap: Beatmap, score: Score):
+        from ciraim.screens.score import ScoreScreen
+
+        self.switch_screen(ScoreScreen.create(beatmap, score))
+
     def draw(self):
         self.screen.draw(self)
+        self.volume_hud.draw()

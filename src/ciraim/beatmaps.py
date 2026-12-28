@@ -61,7 +61,12 @@ class Beatmap:
         top = strains[
             : max(1, len(strains) // 10)
         ]  # top 10% hardest bursts (ignores breaks!)
-        return round(math.sqrt(sum(top) / len(top)) * 1.1, 2)
+        difficulty = round(math.sqrt(sum(top) / len(top)) * 1.1, 2)
+
+        if self.cache_difficulty is None:
+            self.cache_difficulty = difficulty
+
+        return self.cache_difficulty
 
 
 def find_file_by_extension(folder: str, extension: str) -> str:
@@ -76,11 +81,13 @@ def find_file_by_extension(folder: str, extension: str) -> str:
 class BeatmapsManager:
     beatmaps: list[Beatmap]
     songs: list[str]
-    beatmapsFolder: str = "resources/beatmaps"
+    beatmap_cache: dict[str, Beatmap]
+    beatmaps_folder: str = "resources/beatmaps"
 
     def __init__(self):
         self.beatmaps = []
         self.songs = []
+        self.beatmap_cache = {}
 
     def add_beatmap(self, beatmap: Beatmap):
         self.beatmaps.append(beatmap)
@@ -92,18 +99,22 @@ class BeatmapsManager:
         if isinstance(song, int):
             song = self.songs[song % len(self.songs)]
 
-        beatmapFolder = f"{self.beatmapsFolder}/{song}"
+        if self.beatmap_cache.get(song) is not None:
+            return self.beatmap_cache[song]
 
-        osu_file = OsuFile(find_file_by_extension(beatmapFolder, ".osu"))
+        beatmap_folder = f"{self.beatmaps_folder}/{song}"
+
+        osu_filepath = find_file_by_extension(beatmap_folder, ".osu")
+        osu_file = OsuFile(osu_filepath)
         osu_file.parse_file()
 
-        return Beatmap(
+        beatmap = Beatmap(
             osu_file,
             song,
-            f"{beatmapFolder}/{osu_file.background_file}"
+            f"{beatmap_folder}/{osu_file.background_file}"
             if osu_file.background_file
             else None,
-            f"{beatmapFolder}/{osu_file.audio_filename}",
+            f"{beatmap_folder}/{osu_file.audio_filename}",
             [
                 rl.Color(r, g, b, 255)
                 for k, (r, g, b) in osu_file.colours.items()
@@ -112,22 +123,29 @@ class BeatmapsManager:
             or [rl.GOLD, rl.WHITE, rl.BEIGE],
         )
 
+        beatmap.load_notes()
+        beatmap.difficulty()
+
+        self.beatmap_cache[song] = beatmap
+
+        return beatmap
+
     def search_beatmaps(self) -> list[str]:
         self.songs = [
             f
-            for f in os.listdir(self.beatmapsFolder)
-            if os.path.isdir(f"{self.beatmapsFolder}/{f}")
+            for f in os.listdir(self.beatmaps_folder)
+            if os.path.isdir(f"{self.beatmaps_folder}/{f}")
         ]
         return self.songs
 
     def import_beatmap(self, path: str) -> bool:
         destination_folder = (
-            f"{self.beatmapsFolder}/{os.path.splitext(os.path.basename(path))[0]}"
+            f"{self.beatmaps_folder}/{os.path.splitext(os.path.basename(path))[0]}"
         )
 
         with zipfile.ZipFile(path, "r") as zip:
             zip.extractall(
-                f"{self.beatmapsFolder}/{os.path.splitext(os.path.basename(path))[0]}"
+                f"{self.beatmaps_folder}/{os.path.splitext(os.path.basename(path))[0]}"
             )
 
         osu_files: list[Tuple[OsuFile, str]] = [
