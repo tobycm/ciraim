@@ -184,8 +184,8 @@ class StartScreen(Screen):
 
     def draw_play_button(self, context: AppContext):
         song_select_button = rl.Rectangle(
-            int(rl.get_screen_width() // 2 - 200),
-            int(rl.get_screen_height() // 2) - 100 // 2,
+            rl.get_screen_width() - 200 - 10,
+            rl.get_screen_height() // 2 - 100 // 2,
             200,
             100,
         )
@@ -215,9 +215,16 @@ class StartScreen(Screen):
             int(song_select_button.y),
             int(song_select_button.width),
             int(song_select_button.height),
-            rl.Color(155, 82, 42, 255) if not hovered else rl.Color(237, 83, 173, 255),
-            rl.Color(237, 83, 173, 255),
+            rl.color_from_hsv((rl.get_time() * 90) % 360, 1.0, 1.0),
+            rl.color_from_hsv((rl.get_time() * 90 + 45) % 360, 1.0, 1.0),
         )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                song_select_button,
+                8,
+                rl.WHITE,
+            )
 
         rl.draw_text(
             "Play",
