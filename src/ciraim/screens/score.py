@@ -108,23 +108,6 @@ class ScoreScreen(Screen):
             rl.WHITE,
         )
 
-        rl.draw_text(
-            "Press ` to retry",
-            10,
-            10,
-            20,
-            rl.WHITE,
-        )
-
-        text = "Press = to quit"
-        rl.draw_text(
-            text,
-            rl.get_screen_width() - 10 - rl.measure_text(text, 20),
-            10,
-            20,
-            rl.WHITE,
-        )
-
     @override
     def on_exit(self, context: AppContext):
         context.volume_hud.sounds.remove(self.congrats)
