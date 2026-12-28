@@ -37,6 +37,7 @@ class VolumeHUD:
         for sound in sounds:
             rl.set_sound_volume(sound, self.volume / 100.0)
 
+    def reset_timer(self):
         self.timer = 2.5
 
     def draw(self):

@@ -5,12 +5,7 @@ import pyray as rl
 
 @dataclass
 class ProgressHUD:
-    music: rl.Music
-
-    def draw(self):
-        now = rl.get_music_time_played(self.music)
-        length = rl.get_music_time_length(self.music)
-
+    def draw(self, now, length):
         minutes = int(now // 60)
         seconds = int(now % 60)
 
@@ -47,7 +42,7 @@ class ProgressHUD:
         rl.draw_rectangle(
             0,
             rl.get_screen_height() - 20,
-            round(now / rl.get_music_time_length(self.music) * rl.get_screen_width()),
+            round(now / length * rl.get_screen_width()),
             20,
             rl.WHITE,
         )
