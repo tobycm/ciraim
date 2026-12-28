@@ -229,3 +229,6 @@ resources/beatmaps/
 
 # local uv
 .uv/
+
+# packages
+*.zip
