@@ -14,8 +14,6 @@ class PlayCircleHUD:
     combo_colour: int = 0
     approach_ms: int = 1000
 
-    circle_radius: int = 300
-
     def get_notes_window(self, now: float) -> list[Note]:
         now_ms = round(now * 1000)
 
@@ -31,6 +29,8 @@ class PlayCircleHUD:
 
         notes = self.get_notes_window(now)
 
+        circle_radius = min(rl.get_screen_width(), rl.get_screen_height()) // 3
+
         # draw note
         for note in notes:
             if note.hit_object.start_time < now_ms:
@@ -40,13 +40,13 @@ class PlayCircleHUD:
             r = t / self.approach_ms
             if r > 0.8:
                 r = 0.8
-            radius = self.circle_radius - r * self.circle_radius
+            radius = circle_radius - r * circle_radius
             rl.draw_ring(
                 (rl.get_screen_width() // 2, rl.get_screen_height() // 2),
                 radius - 5,
                 radius + 5,
-                note.angle - 15,
-                note.angle + 15,
+                note.angle - 20,
+                note.angle + 20,
                 64,
                 self.combo_colours[note.combo_colour],
             )
@@ -54,10 +54,12 @@ class PlayCircleHUD:
     def draw_play_circle(self):
         angle = mouse_angle()
 
+        circle_radius = min(rl.get_screen_width(), rl.get_screen_height()) // 3
+
         rl.draw_ring(
             (rl.get_screen_width() // 2, rl.get_screen_height() // 2),
-            self.circle_radius - 2,
-            self.circle_radius,
+            circle_radius - 2,
+            circle_radius,
             0,
             360,
             64,
@@ -65,10 +67,10 @@ class PlayCircleHUD:
         )
         rl.draw_ring(
             (rl.get_screen_width() // 2, rl.get_screen_height() // 2),
-            self.circle_radius - 6,
-            self.circle_radius + 6,
-            angle - 15,
-            angle + 15,
+            circle_radius - 6,
+            circle_radius + 6,
+            angle - 5,
+            angle + 5,
             32,
             rl.BLUE,
         )

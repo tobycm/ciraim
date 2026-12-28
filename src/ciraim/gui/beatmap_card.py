@@ -91,7 +91,7 @@ class BeatmapCardHUD:
             context.volume_hud.update()
             rl.play_music_stream(song_select.current_music)
 
-        rl.draw_rectangle_rec(card, rl.DARKGRAY if not hovered else rl.LIGHTGRAY)
+        rl.draw_rectangle_rec(card, rl.DARKGRAY if not hovered else rl.GRAY)
 
         # draw beatmap background
         image_rectangle = rl.Rectangle(left_x, top_y, 360, 180)

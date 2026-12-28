@@ -76,7 +76,13 @@ while not rl.window_should_close():
         rl.is_key_down(rl.KeyboardKey.KEY_LEFT_ALT)
         or rl.is_key_down(rl.KeyboardKey.KEY_RIGHT_ALT)
     ) and rl.is_key_pressed(rl.KeyboardKey.KEY_ENTER):
-        rl.toggle_borderless_windowed()
+        if rl.is_window_maximized():
+            rl.clear_window_state(rl.ConfigFlags.FLAG_WINDOW_UNDECORATED)
+            rl.restore_window()
+        else:
+            rl.set_window_state(rl.ConfigFlags.FLAG_WINDOW_UNDECORATED)
+            rl.maximize_window()
+
         if isinstance(ctx.screen, SongSelectScreen):
             ctx.screen.scroll_offset = 0.0
 
@@ -108,6 +114,8 @@ while not rl.window_should_close():
     ctx.draw()
 
     ctx.volume_hud.draw()
+
+    rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
 
     # TODO: bop play circle to bpm
 

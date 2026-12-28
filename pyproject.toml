@@ -10,7 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "osupyparser>=1.0.7",
     "pypresence>=4.6.2",
-    "raylib>=6.2.0.0",
+    "raylib>=5,<6",
     "requests>=2.34.2",
 ]
 

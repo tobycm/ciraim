@@ -214,7 +214,7 @@ dependencies = [
 requires-dist = [
     { name = "osupyparser", specifier = ">=1.0.7" },
     { name = "pypresence", specifier = ">=4.6.2" },
-    { name = "raylib", specifier = ">=6.2.0.0" },
+    { name = "raylib", specifier = ">=5,<6" },
     { name = "requests", specifier = ">=2.34.2" },
 ]
 
@@ -253,34 +253,17 @@ wheels = [
 
 [[package]]
 name = "raylib"
-version = "6.2.0.0"
+version = "5.5.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cffi" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a7/fc/18c595c9b9adde93b36048008a57da725dc10cf265911c772b4660c796eb/raylib-6.2.0.0.tar.gz", hash = "sha256:6bb9edadef7651eb0a9514e7dd7f1c57f65df55a9efb78eeba4cc34e68a746e9", size = 193214, upload-time = "2026-10-26T18:03:06.162Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/35/9bf3a2af73c55fd4310dcaec4f997c739888e0db9b4dfac71b7680810852/raylib-5.5.0.2.tar.gz", hash = "sha256:83c108ae3b4af40b53c93d1de2afbe309e986dd5efeb280ebe2e61c79956edb0", size = 181172, upload-time = "2024-11-26T11:12:02.791Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/2e/33ddfe3e798b9ed7199355920abdc173d78e23d014571741a478066cd890/raylib-6.2.0.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:799d4714819f2f5e7895a27a81869aff04c2aedb674e2c6a31be8204baad97f5", size = 1718693, upload-time = "2026-10-26T18:14:26.196Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/f2/f5f1690ff0df8cd57d605a8f8eb992102c8060600e0dcb8e6ee17f88661e/raylib-6.2.0.0-cp313-cp313-macosx_12_0_arm64.whl", hash = "sha256:99079044c79252f855ab6ebd5d8ea19b39a521bede48072256f4a5df8380e63b", size = 1629894, upload-time = "2026-10-26T18:16:51.94Z" },
-    { url = "https://files.pythonhosted.org/packages/c9/59/6abdc81faf38aab39345ff7afb625eab21a6ca3148375fb3f024163ad13b/raylib-6.2.0.0-cp313-cp313-manylinux2010_i686.manylinux_2_12_i686.whl", hash = "sha256:3c128a8e1ffca394a017b42e95b070e045ae0e44e615811da7003614373ff3a3", size = 2152669, upload-time = "2026-10-26T17:50:25.114Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/69/028d0a0aa0a44c17385bc7894df47572c02a3a8f41f55bfec15c7da75425/raylib-6.2.0.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:11e129e96faed401c065d5eeae0e386b06d8b0fd59ccc3ed18bfb79cf0a346c1", size = 2373982, upload-time = "2026-10-27T02:00:41.344Z" },
-    { url = "https://files.pythonhosted.org/packages/36/4f/5e805124967a8df0ddf05bcec2263f6af53e81f17a705040d37ff445c069/raylib-6.2.0.0-cp313-cp313-manylinux_2_35_aarch64.whl", hash = "sha256:c5d2390ffc118bfb8c15df0c644cdc866fd057ed1df754d6d6178b10d7aab6d7", size = 2420171, upload-time = "2026-10-26T17:40:31.792Z" },
-    { url = "https://files.pythonhosted.org/packages/91/48/b3e3ba39c6a2b9a55012b97c6ac18ce51474498923129392b2d01ac6ceca/raylib-6.2.0.0-cp313-cp313-win32.whl", hash = "sha256:50dba98c6d427d10e3d410c8b10a3bc881a328376ddb7346aa9d0d924b784cd2", size = 1967917, upload-time = "2026-10-26T18:01:26.609Z" },
-    { url = "https://files.pythonhosted.org/packages/47/69/0b12c624b9403a39a96f6aa3ca1658e1981df17ff13a75d90625ee0b8682/raylib-6.2.0.0-cp313-cp313-win_amd64.whl", hash = "sha256:fb4959208401f5d8274cc6429192920a733176d8ff6d70e71aa62444c42e3945", size = 2320357, upload-time = "2026-10-26T21:31:11.164Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/eb/f4c031deefa2d91935bcccebeb31c89f2370d594bfe6e2473f8e31676283/raylib-6.2.0.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:333eb23312e83ef374dd72066c0fe9569ef0e611f18d021ca7a0be706c219a6b", size = 1719401, upload-time = "2026-10-26T18:25:15.803Z" },
-    { url = "https://files.pythonhosted.org/packages/b3/80/69868dfbb399073c57e1c3f7ee1fbbba1c43977a2b5a29f6c23689dd2239/raylib-6.2.0.0-cp314-cp314-macosx_12_0_arm64.whl", hash = "sha256:2e791f8c9b075e2ecf88eaad93a10badc04359a92f9b248837aeffb36c7f248c", size = 1630791, upload-time = "2026-10-26T18:16:12.807Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/49/0679dfa6531c225bc2b092a411e2651a02af78426e6f53f7713ad431b5d6/raylib-6.2.0.0-cp314-cp314-manylinux2010_i686.manylinux_2_12_i686.whl", hash = "sha256:4ddad32e608d549a27812cc2ba2530c95deda3b2b0ca050310ec389dd5cad16d", size = 2152959, upload-time = "2026-10-26T17:57:58.05Z" },
-    { url = "https://files.pythonhosted.org/packages/55/c0/89d077deeadfe29addc08f3652f367c14df1c1df36609ba7bf1e96a20088/raylib-6.2.0.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3efc7ff62455f29f503a1d77c427640b82cbbfda9da03aa072ee25d3194f9d5a", size = 2368267, upload-time = "2026-10-26T21:25:06.065Z" },
-    { url = "https://files.pythonhosted.org/packages/50/21/305d6a0cdb6ae0b924b06e440d3092459e0b494d7e904e8cdfe8e999d012/raylib-6.2.0.0-cp314-cp314-manylinux_2_35_aarch64.whl", hash = "sha256:3823f7b7b8ec78828e4c38e9d491381b01b0b7b03264128283a43349fcec8c60", size = 2419916, upload-time = "2026-10-26T17:42:37.412Z" },
-    { url = "https://files.pythonhosted.org/packages/38/ff/fe5f48c2d5250b8b3cf81804d52ec3b49b4532e7bb859c869ab6de7b1230/raylib-6.2.0.0-cp314-cp314-win32.whl", hash = "sha256:71465b84dc115ba3fe7ca5925789b7f85a1e704716f13bf2daa4f67ffbc74788", size = 2019726, upload-time = "2026-10-26T17:48:04.614Z" },
-    { url = "https://files.pythonhosted.org/packages/54/37/fd15e775ccfbdfadaccfba18bb0cbcfd40be6505289a097247514995f25b/raylib-6.2.0.0-cp314-cp314-win_amd64.whl", hash = "sha256:5cb42213027d285542c48e00044b8d22c3f69ab51c590d465ad9fe701017df13", size = 2397126, upload-time = "2026-10-26T21:26:50.725Z" },
-    { url = "https://files.pythonhosted.org/packages/1b/0f/cf171115d83388eb56f4da9a24fec00b8e1e6aa192b145b8fa1a91d44ded/raylib-6.2.0.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:29a810a0af40cd58a557b05c7ffb59f15cd5cea2008531c2b763a5a6be3ac441", size = 1721570, upload-time = "2026-10-26T18:44:54.943Z" },
-    { url = "https://files.pythonhosted.org/packages/f1/f7/e3547c9e0431f86f516f0aefb17d05cfc365d1cc68adab32c234fd5fc28c/raylib-6.2.0.0-cp315-cp315-macosx_12_0_arm64.whl", hash = "sha256:64635768caf3b296f2b3c0f030e763bb3decbfa83a78aa600cc88e827467e294", size = 1632860, upload-time = "2026-10-26T18:18:17.784Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/eb/1cec875165e328e6f58154df8e1b925181a581e27e5b9a92612be2c102a1/raylib-6.2.0.0-cp315-cp315-manylinux2010_i686.manylinux_2_12_i686.whl", hash = "sha256:c365a5d35609951f3f5ed722115e3a62ab84bdb4d0789907dee127a4d8932075", size = 2139916, upload-time = "2026-10-26T17:59:40.581Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/be/75a479a73c2a6192eb9010365edafd49bc93cbc0ed5358260af24717e1d4/raylib-6.2.0.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c815172ff71a008bc1fec11b45a739e6f4d7eba0841bbff59773b619c04aedfc", size = 2367548, upload-time = "2026-10-26T21:24:30.751Z" },
-    { url = "https://files.pythonhosted.org/packages/f5/ef/ae2e6c35f32356b8a02a4a7ce77da6ab7dc02221412239009bf774289a6a/raylib-6.2.0.0-cp315-cp315-manylinux_2_35_aarch64.whl", hash = "sha256:bbc41f8d5a74e009814bc0f14ebc553ceb5e9323b9a82d1acc2b6ec704bd6120", size = 2422008, upload-time = "2026-10-26T17:40:29.588Z" },
-    { url = "https://files.pythonhosted.org/packages/85/da/18d902bca8a5d982be36b3937158c3a3071a277791a003c8c7cf58a641f8/raylib-6.2.0.0-cp315-cp315-win32.whl", hash = "sha256:f77ff31f38934275d9ca8c2d5da1b6e01a8b13ce832211c331ef51c01d9f9f48", size = 2019717, upload-time = "2026-10-26T17:48:42.009Z" },
-    { url = "https://files.pythonhosted.org/packages/a6/28/8de7f9e525dd36d03b5aa09a4b76a1fa7163730e3a0a2dcd603546f2c15b/raylib-6.2.0.0-cp315-cp315-win_amd64.whl", hash = "sha256:3d5b12b923df3791c6ce55009161b65adc72146028308c05a1425c0af0866ce4", size = 2397116, upload-time = "2026-10-26T21:30:35.797Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/0a/78edc3ed1e2ca7e2ccea31ac5a8f4440a924662ee1042ecb76e08f465d8a/raylib-5.5.0.2-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:2bfa9419a12eeb259f99c75c351db167968306295a5017cd4735241eaf2fa399", size = 1706104, upload-time = "2024-11-26T11:09:53.571Z" },
+    { url = "https://files.pythonhosted.org/packages/48/fb/8b79a03c0d63bd6613d3e25df26d6c42fe36689f052abefa00a311be53fc/raylib-5.5.0.2-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:216456d0fa8da85c253a8596ca4b35c995bbf8af0fb8fa5244a4c6f5debfe294", size = 1248018, upload-time = "2024-11-26T11:09:56.257Z" },
+    { url = "https://files.pythonhosted.org/packages/57/42/8ef2a8e21a2b4ba7ac4ea13b1dd9bc5d1084020ddca06ad0c6582c784a4e/raylib-5.5.0.2-cp313-cp313-manylinux2014_x86_64.whl", hash = "sha256:4f1c33b7d2404e70dbf3dd8d71701efb24902adfcb553122bf3d9441ea4fd6f0", size = 2299336, upload-time = "2024-11-26T11:09:59.307Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/67/4c25526fde4dabf5cc60093202f8d07a7dc4b1bd29d7b84db55b443a527c/raylib-5.5.0.2-cp313-cp313-win_amd64.whl", hash = "sha256:6b60c97a9f6cfaeef4f59ff162ea29f02c18282d129edebb62f132b2ad6bb935", size = 1696790, upload-time = "2024-11-26T11:10:01.812Z" },
 ]
 
 [[package]]

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, override
+from typing import override
 
 import pyray as rl
 
@@ -26,8 +26,6 @@ class StartScreen(Screen):
     play_circle: StartPlayCircleHUD
 
     starting_music_timer: float = 2.0
-
-    state: Literal["starting", "playing"] = "starting"
 
     @staticmethod
     def create(beatmap: Beatmap) -> "StartScreen":
@@ -60,7 +58,6 @@ class StartScreen(Screen):
     def on_enter(self, context: AppContext):
         context.volume_hud.sounds.append(self.hitsound)
         context.volume_hud.update()
-        pass
 
     @override
     def update(self, context: AppContext):
@@ -71,13 +68,11 @@ class StartScreen(Screen):
             return
 
         if not rl.is_music_stream_playing(self.music):
+            if self.starting_music_timer <= 0:
+                rl.play_music_stream(self.music)
+
             for note in self.play_circle.notes:
                 note.judged = False
-            rl.play_music_stream(self.music)
-
-        if self.state == "starting":
-            self.state = "playing"
-            rl.play_music_stream(self.music)
 
         now = rl.get_music_time_played(self.music)
         now_ms = round(now * 1000)
@@ -100,7 +95,7 @@ class StartScreen(Screen):
                     % 360
                     - 180
                 )
-                < 15
+                < 20
             ):
                 note.judged = True
                 rl.play_sound(self.hitsound)

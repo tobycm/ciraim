@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, override
+from typing import override
 
 import pyray as rl
 from pypresence.types import ActivityType
@@ -10,7 +10,9 @@ from ciraim.gui.combo import ComboHUD
 from ciraim.gui.hp import HPHUD
 from ciraim.gui.play_circle import PlayCircleHUD
 from ciraim.gui.progress import ProgressHUD
+from ciraim.score import Score
 from ciraim.screens import Screen
+from ciraim.screens.score import ScoreScreen
 from ciraim.utils import draw_cover, mouse_angle
 
 
@@ -33,7 +35,8 @@ class GameplayScreen(Screen):
 
     yay_played: bool = True
 
-    state: Literal["started", "playing", "paused", "dead", "finished"] = "playing"
+    playing: bool = True  # not playing is paused
+    # state: Literal["playing", "paused"] = "playing"
 
     background_blurred: bool = False
 
@@ -88,7 +91,6 @@ class GameplayScreen(Screen):
                 beatmap.combo_colours,
                 notes=beatmap.load_notes(),
                 approach_ms=round(1000 - beatmap.osu.ar * 50),
-                circle_radius=min(rl.get_screen_width(), rl.get_screen_height()) // 2,
             ),
             hp_hud=HPHUD(),
             progress_hud=ProgressHUD(),
@@ -121,45 +123,57 @@ class GameplayScreen(Screen):
     def update(self, context: AppContext):
         rl.update_music_stream(self.music)
 
-    @override
-    def draw(self, context: AppContext):
+        if not rl.is_music_stream_playing(self.music) and self.playing:
+            context.last_score = Score(
+                self.combo_hud.notes_hit,
+                len(self.play_circle.notes),
+                self.combo_hud.best_combo,
+                self.combo_hud.notes_hit / len(self.play_circle.notes),
+            )
+            context.switch_screen(ScoreScreen.create(self.beatmap))
+
+        if not self.playing:
+            return
+
         now = rl.get_music_time_played(self.music)
         now_ms = round(now * 1000)
 
-        draw_cover(
-            self.background if not self.state == "paused" else self.blurred_background
-        )
+        # score on note hit
+        for note in self.play_circle.get_notes_window(now):
+            # miss
+            if now_ms > note.hit_object.start_time + 100 and not note.judged:
+                self.combo_hud.break_combo()
+                self.hp_hud.add(-5)
+                note.judged = True
 
-        if self.state == "playing":
+            # check hit window
+            if not (
+                now_ms - 50 <= note.hit_object.start_time <= now_ms + 50
+                and not note.judged
+            ):
+                continue
+
+            if abs((mouse_angle() - note.angle + 180) % 360 - 180) < 20:
+                note.judged = True
+                self.hp_hud.add(1)
+                self.combo_hud.note_hit()
+                rl.play_sound(self.hitsound)
+
+    @override
+    def draw(self, context: AppContext):
+        now = rl.get_music_time_played(self.music)
+
+        draw_cover(self.background if self.playing else self.blurred_background)
+
+        if self.playing:
             self.play_circle.draw_play_circle()
-
-            # score on note hit
-            for note in self.play_circle.get_notes_window(now):
-                # miss
-                if now_ms > note.hit_object.start_time + 100 and not note.judged:
-                    self.combo_hud.break_combo()
-                    self.hp_hud.add(-5)
-                    note.judged = True
-
-                # check hit window
-                if not (
-                    now_ms - 50 <= note.hit_object.start_time <= now_ms + 50
-                    and not note.judged
-                ):
-                    continue
-
-                if abs((mouse_angle() - note.angle + 180) % 360 - 180) < 15:
-                    note.judged = True
-                    self.hp_hud.add(1)
-                    self.combo_hud.note_hit()
-                    rl.play_sound(self.hitsound)
 
             self.hp_hud.draw()
             self.play_circle.draw_notes(now)
             self.progress_hud.draw(now, rl.get_music_time_length(self.music))
             self.combo_hud.draw()
 
-        if self.state == "paused":
+        if not self.playing:
             rl.draw_text(
                 "Game Paused",
                 rl.get_screen_width() // 2 - rl.measure_text("Game Paused", 20) // 2,

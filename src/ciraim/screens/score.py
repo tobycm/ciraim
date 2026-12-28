@@ -23,14 +23,25 @@ class ScoreScreen(Screen):
 
     @staticmethod
     def create(beatmap: Beatmap) -> "ScoreScreen":
-        background_image = rl.load_image(beatmap.background)
-        rl.image_resize(
-            background_image,
-            rl.get_screen_width() // 4,
-            rl.get_screen_height() // 4,
+
+        background_image = (
+            rl.load_image(beatmap.background)
+            if beatmap.background is not None
+            else None
         )
-        rl.image_blur_gaussian(background_image, 6)
+
+        if background_image is not None and rl.is_image_valid(background_image):
+            rl.image_resize(
+                background_image,
+                rl.get_screen_width() // 4,
+                rl.get_screen_height() // 4,
+            )
+            rl.image_blur_gaussian(background_image, 6)
+        else:
+            background_image = rl.gen_image_color(1, 1, rl.BLACK)
+
         background = rl.load_texture_from_image(background_image)
+
         rl.unload_image(background_image)
 
         return ScoreScreen(
