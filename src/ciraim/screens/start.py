@@ -1,3 +1,4 @@
+import random
 from dataclasses import dataclass
 from typing import override
 
@@ -6,10 +7,11 @@ import pyray as rl
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext
 from ciraim.gui.beatmap_card import BeatmapCardHUD
+from ciraim.gui.progress import ProgressHUD
 from ciraim.gui.start_play_circle import StartPlayCircleHUD
 from ciraim.screens import Screen
 from ciraim.screens.song_select import SongSelectScreen
-from ciraim.utils import draw_cover, mouse_angle
+from ciraim.utils import centipede, draw_cover, mouse_angle
 
 
 @dataclass
@@ -25,13 +27,14 @@ class StartScreen(Screen):
 
     play_circle: StartPlayCircleHUD
 
+    progress_hud: ProgressHUD
+
     starting_music_timer: float = 2.0
 
     @staticmethod
     def create(beatmap: Beatmap) -> "StartScreen":
         music = rl.load_music_stream(beatmap.music)
         music.looping = False
-        rl.set_music_volume(music, 0)
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None
@@ -43,6 +46,8 @@ class StartScreen(Screen):
 
         background = rl.load_texture_from_image(background_image)
 
+        rl.unload_image(background_image)
+
         hitsound_sound = rl.load_sound("resources/sounds/soft-hitclap.wav")
 
         return StartScreen(
@@ -52,27 +57,83 @@ class StartScreen(Screen):
             hitsound=rl.load_sound_alias(hitsound_sound),
             background=background,
             play_circle=StartPlayCircleHUD(beatmap.combo_colours, beatmap.load_notes()),
+            progress_hud=ProgressHUD(),
         )
 
     @override
     def on_enter(self, context: AppContext):
+        context.volume_hud.musics.append(self.music)
         context.volume_hud.sounds.append(self.hitsound)
         context.volume_hud.update()
+
+    def load_new_beatmap(self, context: AppContext, beatmap: Beatmap):
+        rl.unload_texture(self.background)
+
+        context.volume_hud.musics.remove(self.music)
+        rl.unload_music_stream(self.music)
+
+        self.beatmap = beatmap
+        self.music = rl.load_music_stream(beatmap.music)
+        self.music.looping = False
+
+        context.volume_hud.musics.append(self.music)
+        context.volume_hud.update()
+
+        background_image = (
+            rl.load_image(self.beatmap.background)
+            if self.beatmap.background is not None
+            else None
+        )
+
+        if background_image is None or not rl.is_image_valid(background_image):
+            background_image = rl.gen_image_color(360, 180, rl.BLACK)
+
+        self.background = rl.load_texture_from_image(background_image)
+
+        rl.unload_image(background_image)
+
+        self.play_circle = StartPlayCircleHUD(
+            self.beatmap.combo_colours, self.beatmap.load_notes()
+        )
+
+        self.starting_music_timer = 2.0
 
     @override
     def update(self, context: AppContext):
         rl.update_music_stream(self.music)
 
+        new_beatmap: Beatmap | None = None
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_LEFT):
+            new_beatmap = context.beatmaps_manager.load_beatmap(
+                context.beatmaps_manager.songs.index(self.beatmap.song) - 1
+            )
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_RIGHT):
+            new_beatmap = context.beatmaps_manager.load_beatmap(
+                context.beatmaps_manager.songs.index(self.beatmap.song) + 1
+            )
+
         if self.starting_music_timer > 0:
             self.starting_music_timer -= rl.get_frame_time()
-            return
-
-        if not rl.is_music_stream_playing(self.music):
             if self.starting_music_timer <= 0:
                 rl.play_music_stream(self.music)
 
-            for note in self.play_circle.notes:
-                note.judged = False
+        if (
+            not rl.is_music_stream_playing(self.music)
+            and self.starting_music_timer <= 0
+        ):
+            # new song
+            random_song = random.choice(
+                [
+                    song
+                    for song in context.beatmaps_manager.search_beatmaps()
+                    if song != centipede and song != self.beatmap.song
+                ]
+            )
+
+            new_beatmap = context.beatmaps_manager.load_beatmap(random_song)
+
+        if new_beatmap is not None:
+            self.load_new_beatmap(context, new_beatmap)
 
         now = rl.get_music_time_played(self.music)
         now_ms = round(now * 1000)
@@ -105,7 +166,23 @@ class StartScreen(Screen):
         draw_cover(self.background)
         self.play_circle.draw_play_circle()
         self.play_circle.draw_notes(rl.get_music_time_played(self.music))
+        self.draw_play_button(context)
 
+        rl.draw_text("Welcome to ciraim!", 10, 10, 64, rl.WHITE)
+
+        self.progress_hud.draw(
+            rl.get_music_time_played(self.music), rl.get_music_time_length(self.music)
+        )
+
+        rl.draw_text(
+            f"Now playing: {self.beatmap.osu.title if len(self.beatmap.osu.title) < 24 else self.beatmap.osu.title[:21] + '...'} - {self.beatmap.osu.artist}",
+            10,
+            80,
+            28,
+            rl.WHITE,
+        )
+
+    def draw_play_button(self, context: AppContext):
         song_select_button = rl.Rectangle(
             int(rl.get_screen_width() // 2 - 200),
             int(rl.get_screen_height() // 2) - 100 // 2,
@@ -138,7 +215,7 @@ class StartScreen(Screen):
             int(song_select_button.y),
             int(song_select_button.width),
             int(song_select_button.height),
-            rl.Color(155, 82, 42, 255),
+            rl.Color(155, 82, 42, 255) if not hovered else rl.Color(237, 83, 173, 255),
             rl.Color(237, 83, 173, 255),
         )
 
@@ -156,6 +233,7 @@ class StartScreen(Screen):
 
     @override
     def on_exit(self, context: AppContext):
+        context.volume_hud.musics.remove(self.music)
         context.volume_hud.sounds.remove(self.hitsound)
 
         rl.unload_music_stream(self.music)

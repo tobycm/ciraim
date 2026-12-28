@@ -14,6 +14,7 @@ from ciraim.note import Note
 @dataclass
 class Beatmap:
     osu: OsuFile
+    song: str
     background: str | None
     music: str
     combo_colours: list[rl.Color]
@@ -89,7 +90,7 @@ class BeatmapsManager:
 
     def load_beatmap(self, song: str | int) -> Beatmap:
         if isinstance(song, int):
-            song = self.songs[song]
+            song = self.songs[song % len(self.songs)]
 
         beatmapFolder = f"{self.beatmapsFolder}/{song}"
 
@@ -98,6 +99,7 @@ class BeatmapsManager:
 
         return Beatmap(
             osu_file,
+            song,
             f"{beatmapFolder}/{osu_file.background_file}"
             if osu_file.background_file
             else None,

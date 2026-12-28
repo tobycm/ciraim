@@ -4,6 +4,10 @@ import math
 
 import pyray as rl
 
+low_cortisol = "2510616 TIA feat. Le Thien Hieu - Ai Dua Em Ve (Cukak Remix) (Agnes Tachyon Low Cortisol Edit) (Cut Ver.)"
+suisei = "1742920 Hoshimachi Suisei - TALALALALALALALALALALALAAAAA LALAAAAAAAAAAAAA"
+centipede = "150945 Knife Party - Centipede"
+
 
 def mouse_angle(from_x: int | None = None, from_y: int | None = None) -> float:
     if from_x is None:

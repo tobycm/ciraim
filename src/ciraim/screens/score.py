@@ -19,8 +19,6 @@ class ScoreScreen(Screen):
 
     yay_played: bool = False
 
-    fade_out_timer: float = 2.0
-
     @staticmethod
     def create(beatmap: Beatmap) -> "ScoreScreen":
 

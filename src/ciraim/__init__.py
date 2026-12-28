@@ -1,14 +1,16 @@
+import random
 import threading
 
 import pyray as rl
 
-from ciraim.beatmaps import Beatmap, BeatmapsManager
+from ciraim.beatmaps import BeatmapsManager
 from ciraim.context import AppContext
 from ciraim.gui.volume import VolumeHUD
 from ciraim.rpc import discord_rpc_worker
 from ciraim.score import Score
 from ciraim.screens.song_select import SongSelectScreen
 from ciraim.screens.start import StartScreen
+from ciraim.utils import centipede
 
 # width = 1280
 # height = 720
@@ -25,7 +27,9 @@ rpc_thread = threading.Thread(
 rpc_thread.start()
 
 rl.set_config_flags(
-    rl.ConfigFlags.FLAG_WINDOW_HIGHDPI | rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
+    rl.ConfigFlags.FLAG_WINDOW_HIGHDPI
+    | rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
+    | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
 )
 rl.init_window(1280, 720, "Ciraim")
 rl.set_target_fps(360)
@@ -35,23 +39,18 @@ rl.init_audio_device()
 
 rl.set_exit_key(rl.KeyboardKey.KEY_EQUAL)
 
-low_cortisol = "2510616 TIA feat. Le Thien Hieu - Ai Dua Em Ve (Cukak Remix) (Agnes Tachyon Low Cortisol Edit) (Cut Ver.)"
-suisei = "1742920 Hoshimachi Suisei - TALALALALALALALALALALALAAAAA LALAAAAAAAAAAAAA"
-
 beatmaps_manager = BeatmapsManager()
-beatmaps_manager.search_beatmaps()
 
-beatmap: Beatmap
 
-try:
-    beatmap = beatmaps_manager.load_beatmap(suisei)
-except Exception as e:
-    print(f"Error loading beatmap: {e}")
-    beatmap = beatmaps_manager.load_beatmap(beatmaps_manager.songs[0])
+random_song = random.choice(
+    [song for song in beatmaps_manager.search_beatmaps() if song != centipede]
+)
+
+beatmap = beatmaps_manager.load_beatmap(random_song)
 
 
 ctx = AppContext(
-    VolumeHUD([], [], 50),
+    VolumeHUD([], [], 25),
     beatmaps_manager=beatmaps_manager,
     last_score=Score(0, 0, 0, 0.0),
     screen=StartScreen.create(beatmap),
@@ -62,6 +61,10 @@ ctx.screen.on_enter(ctx)
 ctx.volume_hud.update()
 
 draw_fps = False
+
+cursor = rl.load_texture("resources/images/cursor.png")
+
+rl.hide_cursor()
 
 while not rl.window_should_close():
     ctx.scroll_consumed = False
@@ -77,10 +80,8 @@ while not rl.window_should_close():
         or rl.is_key_down(rl.KeyboardKey.KEY_RIGHT_ALT)
     ) and rl.is_key_pressed(rl.KeyboardKey.KEY_ENTER):
         if rl.is_window_maximized():
-            rl.clear_window_state(rl.ConfigFlags.FLAG_WINDOW_UNDECORATED)
             rl.restore_window()
         else:
-            rl.set_window_state(rl.ConfigFlags.FLAG_WINDOW_UNDECORATED)
             rl.maximize_window()
 
         if isinstance(ctx.screen, SongSelectScreen):
@@ -115,7 +116,14 @@ while not rl.window_should_close():
 
     ctx.volume_hud.draw()
 
-    rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
+    # rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
+
+    rl.draw_texture(
+        cursor,
+        rl.get_mouse_x() - cursor.width // 2,
+        rl.get_mouse_y() - cursor.height // 2,
+        rl.WHITE,
+    )
 
     # TODO: bop play circle to bpm
 
@@ -126,6 +134,8 @@ while not rl.window_should_close():
 
 
 ctx.screen.on_exit(ctx)
+
+rl.unload_texture(cursor)
 
 rl.close_audio_device()
 rl.close_window()
