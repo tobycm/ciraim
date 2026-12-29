@@ -38,7 +38,8 @@ class AppContext:
     screen: Screen
     settings: Settings
 
-    current_beatmap_index: int = 0
+    beatmap: Beatmap
+    music: rl.Music
 
     rpc_queue: Queue[RPCUpdate] = ciraim.rpc.rpc_queue
 
@@ -75,6 +76,11 @@ class AppContext:
         from ciraim.screens.score import ScoreScreen
 
         self.switch_screen(ScoreScreen.create(beatmap, score))
+
+    def update(self):
+        rl.update_music_stream(self.music)
+
+        self.screen.update(self)
 
     def draw(self):
         self.screen.draw(self)

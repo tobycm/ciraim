@@ -47,12 +47,15 @@ random_song = random.choice(
 )
 
 beatmap = beatmaps_manager.load_beatmap(random_song)
+music = rl.load_music_stream(beatmap.music)
 
 start_screen = StartScreen.create(beatmap)
 start_screen.starting_music_timer = 2.0
 
 ctx = AppContext(
-    VolumeHUD([], [], 25),
+    beatmap=beatmap,
+    music=music,
+    volume_hud=VolumeHUD([music], [], 25),
     beatmaps_manager=beatmaps_manager,
     screen=start_screen,
     settings=Settings(),
@@ -70,7 +73,7 @@ rl.hide_cursor()
 
 while not rl.window_should_close():
     ctx.scroll_consumed = False
-    ctx.screen.update(ctx)
+    ctx.update()
 
     if not ctx.scroll_consumed and (scroll := rl.get_mouse_wheel_move()) != 0.0:
         ctx.volume_hud.add(scroll)
@@ -105,7 +108,7 @@ while not rl.window_should_close():
         if new_maps:
             ctx.beatmaps_manager.search_beatmaps()
             if isinstance(ctx.screen, SongSelectScreen):
-                ctx.switch_to_song_select(ctx.screen.beatmap)
+                ctx.switch_to_song_select(ctx.beatmap)
 
         rl.unload_dropped_files(dropped)
 
@@ -134,6 +137,7 @@ while not rl.window_should_close():
 
 ctx.screen.on_exit(ctx)
 
+rl.unload_music_stream(ctx.music)
 rl.unload_texture(cursor)
 
 rl.close_audio_device()

@@ -200,3 +200,17 @@ class ScoreScreen(Screen):
         rl.unload_sound(self.congrats)
 
         rl.unload_texture(self.background)
+
+        context.rpc_queue.put(
+            {
+                "activity_type": None,
+                "state": None,
+                "details": None,
+                "large_image": None,
+                "small_image": None,
+                "large_text": None,
+                "small_text": None,
+                "start": None,
+                "end": None,
+            }
+        )

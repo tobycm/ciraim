@@ -15,9 +15,7 @@ from ciraim.utils import draw_cover
 class SongSelectScreen(Screen):
     cards: list[BeatmapCardHUD]
 
-    beatmap: Beatmap
     background: rl.Texture
-    music: rl.Music
 
     scroll_offset: float = 0.0
 
@@ -25,7 +23,6 @@ class SongSelectScreen(Screen):
 
     @staticmethod
     def create(context: AppContext, beatmap: Beatmap) -> "SongSelectScreen":
-        music = rl.load_music_stream(beatmap.music)
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None
@@ -39,9 +36,7 @@ class SongSelectScreen(Screen):
         rl.unload_image(background_image)
 
         return SongSelectScreen(
-            beatmap=beatmap,
             background=background,
-            music=music,
             cards=[
                 BeatmapCardHUD.create(context.beatmaps_manager.load_beatmap(song))
                 for song in context.beatmaps_manager.search_beatmaps()
@@ -50,16 +45,12 @@ class SongSelectScreen(Screen):
 
     @override
     def on_enter(self, context: AppContext):
-        context.volume_hud.musics.append(self.music)
-        context.volume_hud.update()
-
-        rl.play_music_stream(self.music)
+        if not rl.is_music_stream_playing(context.music):
+            rl.play_music_stream(context.music)
+        context.music.looping = True
 
     @override
     def update(self, context: AppContext):
-        if self.music is not None:
-            rl.update_music_stream(self.music)
-
         scroll = rl.get_mouse_wheel_move()
         self.scroll_offset += -scroll * 20
         self.scroll_offset = max(0, min(self.scroll_offset, self.max_scroll))
@@ -67,15 +58,18 @@ class SongSelectScreen(Screen):
         context.scroll_consumed = True
 
     def new_select(self, context: AppContext, beatmap: Beatmap):
-        if self.beatmap.song == beatmap.song:
+        if context.beatmap.song == beatmap.song:
             return
 
-        rl.unload_music_stream(self.music)
+        context.volume_hud.musics.remove(context.music)
+        rl.unload_music_stream(context.music)
         rl.unload_texture(self.background)
 
-        self.beatmap = beatmap
+        context.beatmap = beatmap
 
-        self.music = rl.load_music_stream(beatmap.music)
+        context.music = rl.load_music_stream(beatmap.music)
+        context.volume_hud.musics.append(context.music)
+        context.volume_hud.update()
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None
@@ -87,6 +81,8 @@ class SongSelectScreen(Screen):
 
         self.background = rl.load_texture_from_image(background_image)
         rl.unload_image(background_image)
+
+        rl.play_music_stream(context.music)
 
         self.on_enter(context)
 
@@ -118,6 +114,7 @@ class SongSelectScreen(Screen):
             )
 
         self.draw_back_button(context)
+        self.draw_play_button(context)
 
     def draw_back_button(self, context: AppContext):
         back_button = rl.Rectangle(
@@ -133,7 +130,7 @@ class SongSelectScreen(Screen):
         )
 
         if clicked:
-            context.switch_to_start(self.beatmap)
+            context.switch_to_start(context.beatmap)
             return
 
         rl.draw_rectangle(
@@ -163,12 +160,52 @@ class SongSelectScreen(Screen):
             rl.WHITE,
         )
 
+    def draw_play_button(self, context: AppContext):
+        play_button = rl.Rectangle(
+            rl.get_screen_width() - 200 - 50,
+            rl.get_screen_height() - 70 - 50,
+            200,
+            70,
+        )
+
+        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), play_button)
+        clicked = hovered and rl.is_mouse_button_pressed(
+            rl.MouseButton.MOUSE_BUTTON_LEFT
+        )
+
+        if clicked:
+            context.switch_to_gameplay(context.beatmap)
+            return
+
+        rl.draw_rectangle(
+            int(play_button.x),
+            int(play_button.y),
+            int(play_button.width),
+            int(play_button.height),
+            rl.GREEN,
+        )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                play_button,
+                8,
+                rl.WHITE,
+            )
+
+        rl.draw_text(
+            "Play",
+            int(
+                play_button.x
+                + play_button.width // 2
+                - rl.measure_text("Play", 48) // 2
+            ),
+            int(play_button.y + play_button.height // 2 - 48 // 2),
+            48,
+            rl.WHITE,
+        )
+
     @override
     def on_exit(self, context: AppContext):
-        context.volume_hud.musics.remove(self.music)
-        context.volume_hud.update()
-
-        rl.unload_music_stream(self.music)
         rl.unload_texture(self.background)
 
         for card in self.cards:

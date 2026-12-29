@@ -16,10 +16,6 @@ from ciraim.utils import draw_cover, mouse_angle
 
 @dataclass
 class GameplayScreen(Screen):
-    beatmap: Beatmap
-
-    music: rl.Music
-
     hitsound_sound: rl.Sound
     hitsound: rl.Sound
 
@@ -43,9 +39,6 @@ class GameplayScreen(Screen):
     @staticmethod
     def create(beatmap: Beatmap) -> "GameplayScreen":
         hitsound_sound = rl.load_sound("resources/sounds/soft-hitclap.wav")
-
-        music = rl.load_music_stream(beatmap.music)
-        music.looping = False
 
         background: rl.Texture
         blurred_background: rl.Texture
@@ -76,9 +69,6 @@ class GameplayScreen(Screen):
             rl.unload_image(blank)
 
         return GameplayScreen(
-            beatmap=beatmap,
-            music=music,
-            #
             hitsound_sound=hitsound_sound,
             hitsound=rl.load_sound_alias(hitsound_sound),
             #
@@ -97,7 +87,8 @@ class GameplayScreen(Screen):
 
     @override
     def on_enter(self, context: AppContext):
-        context.volume_hud.musics.append(self.music)
+        context.music.looping = False
+
         context.volume_hud.sounds.append(self.hitsound)
         context.volume_hud.update()
 
@@ -105,17 +96,18 @@ class GameplayScreen(Screen):
             {
                 "activity_type": ActivityType.PLAYING,
                 "state": "Catching notes in ciraim",
-                "details": f"Playing {self.beatmap.osu.title} by {self.beatmap.osu.artist}",
-                "large_image": f"https://assets.ppy.sh/beatmaps/{self.beatmap.osu.beatmap_set_id}/covers/list@2x.jpg",
+                "details": f"Playing {context.beatmap.osu.title} by {context.beatmap.osu.artist}",
+                "large_image": f"https://assets.ppy.sh/beatmaps/{context.beatmap.osu.beatmap_set_id}/covers/list@2x.jpg",
                 "small_image": "ciraim_logo",
-                "large_text": f"{self.beatmap.osu.title} by {self.beatmap.osu.artist}",
+                "large_text": f"{context.beatmap.osu.title} by {context.beatmap.osu.artist}",
                 "small_text": "Catching notes in ciraim",
                 "start": None,
                 "end": None,
             }
         )
 
-        rl.play_music_stream(self.music)
+        rl.stop_music_stream(context.music)
+        rl.play_music_stream(context.music)
 
     def grade(self, accuracy: float) -> str:
         if accuracy == 100.0:
@@ -132,9 +124,15 @@ class GameplayScreen(Screen):
 
     @override
     def update(self, context: AppContext):
-        rl.update_music_stream(self.music)
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_ESCAPE):
+            if self.playing:
+                rl.pause_music_stream(context.music)
+            else:
+                rl.resume_music_stream(context.music)
 
-        if not rl.is_music_stream_playing(self.music) and self.playing:
+            self.playing = not self.playing
+
+        if not rl.is_music_stream_playing(context.music) and self.playing:
             accuracy = self.combo_hud.notes_hit / len(self.play_circle.notes) * 100
 
             score = Score(
@@ -145,12 +143,12 @@ class GameplayScreen(Screen):
                 self.grade(accuracy),
             )
 
-            context.switch_to_score(self.beatmap, score)
+            context.switch_to_score(context.beatmap, score)
 
         if not self.playing:
             return
 
-        now = rl.get_music_time_played(self.music)
+        now = rl.get_music_time_played(context.music)
         now_ms = round(now * 1000)
 
         # score on note hit
@@ -176,7 +174,7 @@ class GameplayScreen(Screen):
 
     @override
     def draw(self, context: AppContext):
-        now = rl.get_music_time_played(self.music)
+        now = rl.get_music_time_played(context.music)
 
         draw_cover(self.background if self.playing else self.blurred_background)
 
@@ -185,40 +183,125 @@ class GameplayScreen(Screen):
 
             self.hp_hud.draw()
             self.play_circle.draw_notes(now)
-            self.progress_hud.draw(now, rl.get_music_time_length(self.music))
+            self.progress_hud.draw(now, rl.get_music_time_length(context.music))
             self.combo_hud.draw()
 
         if not self.playing:
-            rl.draw_text(
-                "Game Paused",
-                rl.get_screen_width() // 2 - rl.measure_text("Game Paused", 20) // 2,
-                rl.get_screen_height() // 2 - 10,
-                20,
+            self.draw_paused(context)
+
+    def draw_paused(self, context: AppContext):
+        rl.draw_text(
+            "Game Paused",
+            rl.get_screen_width() // 2 - rl.measure_text("Game Paused", 64) // 2,
+            rl.get_screen_height() // 2 - 64,
+            64,
+            rl.WHITE,
+        )
+
+        self.draw_restart_button(context)
+        self.draw_quit_button(context)
+
+    def draw_restart_button(self, context: AppContext):
+        restart_button = rl.Rectangle(
+            rl.get_screen_width() // 2 - 200 // 2,
+            rl.get_screen_height() // 2,
+            200,
+            70,
+        )
+
+        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), restart_button)
+        clicked = hovered and rl.is_mouse_button_pressed(
+            rl.MouseButton.MOUSE_BUTTON_LEFT
+        )
+
+        if clicked:
+            self.hp_hud = HPHUD()
+            self.combo_hud = ComboHUD()
+
+            rl.stop_music_stream(context.music)
+            rl.play_music_stream(context.music)
+
+            self.playing = True
+            return
+
+        rl.draw_rectangle(
+            int(restart_button.x),
+            int(restart_button.y),
+            int(restart_button.width),
+            int(restart_button.height),
+            rl.SKYBLUE,
+        )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                restart_button,
+                8,
                 rl.WHITE,
             )
 
+        rl.draw_text(
+            "Restart",
+            int(
+                restart_button.x
+                + restart_button.width // 2
+                - rl.measure_text("Restart", 48) // 2
+            ),
+            int(restart_button.y + restart_button.height // 2 - 48 // 2),
+            48,
+            rl.WHITE,
+        )
+
+    def draw_quit_button(self, context: AppContext):
+        quit_button = rl.Rectangle(
+            rl.get_screen_width() // 2 - 200 // 2,
+            rl.get_screen_height() // 2 + 90,
+            200,
+            70,
+        )
+
+        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), quit_button)
+        clicked = hovered and rl.is_mouse_button_pressed(
+            rl.MouseButton.MOUSE_BUTTON_LEFT
+        )
+
+        if clicked:
+            context.switch_to_song_select(context.beatmap)
+            rl.play_music_stream(context.music)
+            return
+
+        rl.draw_rectangle(
+            int(quit_button.x),
+            int(quit_button.y),
+            int(quit_button.width),
+            int(quit_button.height),
+            rl.ORANGE,
+        )
+
+        if hovered:
+            rl.draw_rectangle_lines_ex(
+                quit_button,
+                8,
+                rl.WHITE,
+            )
+
+        rl.draw_text(
+            "Quit",
+            int(
+                quit_button.x
+                + quit_button.width // 2
+                - rl.measure_text("Quit", 48) // 2
+            ),
+            int(quit_button.y + quit_button.height // 2 - 48 // 2),
+            48,
+            rl.WHITE,
+        )
+
     @override
     def on_exit(self, context: AppContext):
-        context.volume_hud.musics.remove(self.music)
         context.volume_hud.sounds.remove(self.hitsound)
 
-        rl.unload_music_stream(self.music)
         rl.unload_sound_alias(self.hitsound)
         rl.unload_sound(self.hitsound_sound)
 
         rl.unload_texture(self.background)
         rl.unload_texture(self.blurred_background)
-
-        context.rpc_queue.put(
-            {
-                "activity_type": None,
-                "state": None,
-                "details": None,
-                "large_image": None,
-                "small_image": None,
-                "large_text": None,
-                "small_text": None,
-                "start": None,
-                "end": None,
-            }
-        )

@@ -13,10 +13,6 @@ from ciraim.utils import centipede, draw_cover, mouse_angle
 
 @dataclass
 class StartScreen(Screen):
-    beatmap: Beatmap
-
-    music: rl.Music
-
     background: rl.Texture
 
     hitsound_sound: rl.Sound
@@ -30,8 +26,6 @@ class StartScreen(Screen):
 
     @staticmethod
     def create(beatmap: Beatmap) -> "StartScreen":
-        music = rl.load_music_stream(beatmap.music)
-        music.looping = False
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None
@@ -48,8 +42,6 @@ class StartScreen(Screen):
         hitsound_sound = rl.load_sound("resources/sounds/soft-hitclap.wav")
 
         return StartScreen(
-            beatmap=beatmap,
-            music=music,
             hitsound_sound=hitsound_sound,
             hitsound=rl.load_sound_alias(hitsound_sound),
             background=background,
@@ -60,26 +52,27 @@ class StartScreen(Screen):
 
     @override
     def on_enter(self, context: AppContext):
-        context.volume_hud.musics.append(self.music)
+        context.music.looping = False
+
         context.volume_hud.sounds.append(self.hitsound)
         context.volume_hud.update()
 
     def load_new_beatmap(self, context: AppContext, beatmap: Beatmap):
         rl.unload_texture(self.background)
 
-        context.volume_hud.musics.remove(self.music)
-        rl.unload_music_stream(self.music)
+        context.volume_hud.musics.remove(context.music)
+        rl.unload_music_stream(context.music)
 
-        self.beatmap = beatmap
-        self.music = rl.load_music_stream(beatmap.music)
-        self.music.looping = False
+        context.beatmap = beatmap
+        context.music = rl.load_music_stream(beatmap.music)
+        context.music.looping = False
 
-        context.volume_hud.musics.append(self.music)
+        context.volume_hud.musics.append(context.music)
         context.volume_hud.update()
 
         background_image = (
-            rl.load_image(self.beatmap.background)
-            if self.beatmap.background is not None
+            rl.load_image(context.beatmap.background)
+            if context.beatmap.background is not None
             else None
         )
 
@@ -91,32 +84,30 @@ class StartScreen(Screen):
         rl.unload_image(background_image)
 
         self.play_circle = StartPlayCircleHUD(
-            self.beatmap.combo_colours, self.beatmap.load_notes()
+            context.beatmap.combo_colours, context.beatmap.load_notes()
         )
 
         self.starting_music_timer = 0.1
 
     @override
     def update(self, context: AppContext):
-        rl.update_music_stream(self.music)
-
         new_beatmap: Beatmap | None = None
         if rl.is_key_pressed(rl.KeyboardKey.KEY_LEFT):
             new_beatmap = context.beatmaps_manager.load_beatmap(
-                context.beatmaps_manager.songs.index(self.beatmap.song) - 1
+                context.beatmaps_manager.songs.index(context.beatmap.song) - 1
             )
         if rl.is_key_pressed(rl.KeyboardKey.KEY_RIGHT):
             new_beatmap = context.beatmaps_manager.load_beatmap(
-                context.beatmaps_manager.songs.index(self.beatmap.song) + 1
+                context.beatmaps_manager.songs.index(context.beatmap.song) + 1
             )
 
         if self.starting_music_timer > 0:
             self.starting_music_timer -= rl.get_frame_time()
             if self.starting_music_timer <= 0:
-                rl.play_music_stream(self.music)
+                rl.play_music_stream(context.music)
 
         if (
-            not rl.is_music_stream_playing(self.music)
+            not rl.is_music_stream_playing(context.music)
             and self.starting_music_timer <= 0
         ):
             # new song
@@ -124,7 +115,7 @@ class StartScreen(Screen):
                 [
                     song
                     for song in context.beatmaps_manager.search_beatmaps()
-                    if song != centipede and song != self.beatmap.song
+                    if song != centipede and song != context.beatmap.song
                 ]
             )
 
@@ -133,7 +124,7 @@ class StartScreen(Screen):
         if new_beatmap is not None:
             self.load_new_beatmap(context, new_beatmap)
 
-        now = rl.get_music_time_played(self.music)
+        now = rl.get_music_time_played(context.music)
         now_ms = round(now * 1000)
 
         for note in self.play_circle.get_notes_window(now):
@@ -163,17 +154,18 @@ class StartScreen(Screen):
     def draw(self, context: AppContext):
         draw_cover(self.background)
         self.play_circle.draw_play_circle()
-        self.play_circle.draw_notes(rl.get_music_time_played(self.music))
+        self.play_circle.draw_notes(rl.get_music_time_played(context.music))
         self.draw_play_button(context)
 
         rl.draw_text("Welcome to ciraim!", 10, 10, 64, rl.WHITE)
 
         self.progress_hud.draw(
-            rl.get_music_time_played(self.music), rl.get_music_time_length(self.music)
+            rl.get_music_time_played(context.music),
+            rl.get_music_time_length(context.music),
         )
 
         rl.draw_text(
-            f"Now playing: {self.beatmap.osu.title if len(self.beatmap.osu.title) < 24 else self.beatmap.osu.title[:21] + '...'} - {self.beatmap.osu.artist}",
+            f"Now playing: {context.beatmap.osu.title if len(context.beatmap.osu.title) < 24 else context.beatmap.osu.title[:21] + '...'} - {context.beatmap.osu.artist}",
             10,
             80,
             28,
@@ -196,7 +188,7 @@ class StartScreen(Screen):
         )
 
         if clicked:
-            context.switch_to_song_select(self.beatmap)
+            context.switch_to_song_select(context.beatmap)
             return
 
         rl.draw_rectangle_gradient_h(
@@ -229,9 +221,7 @@ class StartScreen(Screen):
 
     @override
     def on_exit(self, context: AppContext):
-        context.volume_hud.musics.remove(self.music)
         context.volume_hud.sounds.remove(self.hitsound)
 
-        rl.unload_music_stream(self.music)
         rl.unload_sound_alias(self.hitsound)
         rl.unload_sound(self.hitsound_sound)
