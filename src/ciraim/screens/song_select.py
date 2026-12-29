@@ -102,7 +102,7 @@ class SongSelectScreen(Screen):
             current_row = i % rows + 1
 
             pos_x = current_column * 410 - int(self.scroll_offset)
-            pos_y = current_row * 410 + 100
+            pos_y = current_row * 410
 
             if pos_x < 0 or pos_x - 360 >= rl.get_screen_width():
                 continue

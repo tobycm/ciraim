@@ -12,7 +12,7 @@ from ciraim.gui.hp import HPHUD
 from ciraim.gui.play_circle import PlayCircleHUD
 from ciraim.gui.progress import ProgressHUD
 from ciraim.score import Score
-from ciraim.utils import draw_cover, mouse_angle
+from ciraim.utils import draw_cover, mouse_angle, safe_path
 
 
 @dataclass
@@ -40,7 +40,7 @@ class GameplayScreen(Screen):
     @staticmethod
     def create(beatmap: Beatmap) -> "GameplayScreen":
         hitsound_sound = rl.load_sound(
-            str(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
+            safe_path(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
         )
 
         background: rl.Texture

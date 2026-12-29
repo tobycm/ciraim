@@ -10,6 +10,7 @@ from osupyparser.osu.objects import Spinner
 from osupyparser.osu.osu_parser import OsuFile
 
 from ciraim.note import Note
+from ciraim.utils import safe_path
 
 
 @dataclass
@@ -106,16 +107,16 @@ class BeatmapsManager:
         beatmap_folder = self.beatmaps_folder / song
 
         osu_filepath = find_file_by_extension(beatmap_folder, ".osu")
-        osu_file = OsuFile(str(osu_filepath))
+        osu_file = OsuFile(safe_path(osu_filepath))
         osu_file.parse_file()
 
         beatmap = Beatmap(
             osu_file,
             song,
-            str(beatmap_folder / osu_file.background_file)
+            safe_path(beatmap_folder / osu_file.background_file)
             if osu_file.background_file
             else None,
-            str(beatmap_folder / osu_file.audio_filename),
+            safe_path(beatmap_folder / osu_file.audio_filename),
             [
                 rl.Color(r, g, b, 255)
                 for k, (r, g, b) in osu_file.colours.items()
@@ -149,8 +150,8 @@ class BeatmapsManager:
 
         osu_files: list[Tuple[OsuFile, str]] = [
             (
-                OsuFile(str(destination_folder / file)).parse_file(),
-                str(destination_folder / file),
+                OsuFile(file_path=safe_path(destination_folder / file)).parse_file(),
+                safe_path(destination_folder / file),
             )
             for file in os.listdir(destination_folder)
             if file.endswith(".osu")

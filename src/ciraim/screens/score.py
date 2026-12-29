@@ -7,7 +7,7 @@ import pyray as rl
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext, Screen
 from ciraim.score import Score
-from ciraim.utils import draw_cover
+from ciraim.utils import draw_cover, safe_path
 
 
 @dataclass
@@ -50,7 +50,7 @@ class ScoreScreen(Screen):
             beatmap=beatmap,
             score=score,
             congrats=rl.load_sound(
-                str(pathlib.Path("resources") / "sounds" / "yay.mp3")
+                safe_path(pathlib.Path("resources") / "sounds" / "yay.mp3")
             ),
             background=background,
         )

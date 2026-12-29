@@ -1,39 +1,56 @@
+import threading
+
+from ciraim.rpc import discord_rpc_worker
+
 # width = 1280
 # height = 720
 
 # benched with Centipede Knife Party 6361 notes
 
 
-def main():
+DISCORD_CLIENT_ID = "1586601173174194239"
+
+rpc_thread = threading.Thread(
+    target=discord_rpc_worker, args=(DISCORD_CLIENT_ID,), daemon=True
+)
+rpc_thread.start()
+
+
+global high_dpi
+high_dpi = False
+
+
+def run() -> bool:
+    global high_dpi
+
+    print(high_dpi)
+
     import pathlib
     import random
-    import threading
 
     import pyray as rl
 
     from ciraim.beatmaps import BeatmapsManager
     from ciraim.context import AppContext
     from ciraim.gui.volume import VolumeHUD
-    from ciraim.rpc import discord_rpc_worker
     from ciraim.screens.song_select import SongSelectScreen
     from ciraim.screens.start import StartScreen
     from ciraim.settings import Settings
-    from ciraim.utils import centipede
+    from ciraim.utils import centipede, safe_path
 
     print("Hello from ciraim!")
 
-    DISCORD_CLIENT_ID = "1586601173174194239"
-
-    rpc_thread = threading.Thread(
-        target=discord_rpc_worker, args=(DISCORD_CLIENT_ID,), daemon=True
-    )
-    rpc_thread.start()
-
     rl.set_config_flags(
-        rl.ConfigFlags.FLAG_WINDOW_HIGHDPI
-        | rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
-        | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
+        rl.ConfigFlags.FLAG_WINDOW_RESIZABLE | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
     )
+
+    if high_dpi:
+        rl.set_config_flags(
+            rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
+            | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
+            | rl.ConfigFlags.FLAG_WINDOW_HIGHDPI
+        )
+
     rl.init_window(1280, 720, "Ciraim")
     rl.set_target_fps(360)
 
@@ -68,13 +85,13 @@ def main():
 
     draw_fps = False
 
-    cursor = rl.load_texture(str(pathlib.Path("resources") / "images" / "cursor.png"))
+    cursor = rl.load_texture(
+        safe_path(pathlib.Path("resources") / "images" / "cursor.png")
+    )
 
     rl.hide_cursor()
 
-    before_fullscreen = (rl.get_screen_width(), rl.get_screen_height())
-    monitor = rl.get_current_monitor()
-    monitor_size = rl.get_monitor_width(monitor), rl.get_monitor_height(monitor)
+    print("High DPI Status:", rl.is_window_state(rl.ConfigFlags.FLAG_WINDOW_HIGHDPI))
 
     while not rl.window_should_close():
         ctx.scroll_consumed = False
@@ -88,17 +105,27 @@ def main():
         if rl.is_key_pressed(rl.KeyboardKey.KEY_F11) or rl.is_key_pressed(
             rl.KeyboardKey.KEY_MINUS
         ):
-            if rl.is_window_fullscreen():
-                rl.set_window_size(*before_fullscreen)
-            else:
-                before_fullscreen = (rl.get_screen_width(), rl.get_screen_height())
-                rl.set_window_size(*monitor_size)
-
+            rl.toggle_borderless_windowed()
+            rl.set_window_state(rl.ConfigFlags.FLAG_WINDOW_UNDECORATED)
             print(f"Window size: {rl.get_screen_width()}x{rl.get_screen_height()}")
-            rl.toggle_fullscreen()
 
             if isinstance(ctx.screen, SongSelectScreen):
                 ctx.screen.scroll_offset = 0.0
+
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_F10) or rl.is_key_pressed(
+            rl.KeyboardKey.KEY_LEFT_BRACKET
+        ):
+            high_dpi = not high_dpi
+
+            ctx.screen.on_exit(ctx)
+
+            rl.unload_music_stream(ctx.music)
+            rl.unload_texture(cursor)
+
+            rl.close_audio_device()
+            rl.close_window()
+
+            return True
 
         if rl.is_key_pressed(rl.KeyboardKey.KEY_F1) or rl.is_key_pressed(
             rl.KeyboardKey.KEY_GRAVE
@@ -154,3 +181,10 @@ def main():
 
     rl.close_audio_device()
     rl.close_window()
+
+    return False
+
+
+def main():
+    while run():
+        pass

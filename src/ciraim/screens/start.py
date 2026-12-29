@@ -9,7 +9,7 @@ from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext, Screen
 from ciraim.gui.progress import ProgressHUD
 from ciraim.gui.start_play_circle import StartPlayCircleHUD
-from ciraim.utils import centipede, draw_cover, mouse_angle
+from ciraim.utils import centipede, draw_cover, mouse_angle, safe_path
 
 
 @dataclass
@@ -41,7 +41,7 @@ class StartScreen(Screen):
         rl.unload_image(background_image)
 
         hitsound_sound = rl.load_sound(
-            str(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
+            safe_path(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
         )
 
         return StartScreen(

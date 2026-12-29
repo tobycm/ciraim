@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import math
+import os
+import pathlib
 
 import pyray as rl
 
@@ -53,3 +55,10 @@ def draw_cover(
         0,
         tint,
     )
+
+
+def safe_path(p: pathlib.Path) -> str:
+    resolved = str(pathlib.Path(p).resolve())
+    if os.name == "nt" and not resolved.startswith("\\\\?\\"):
+        return "\\\\?\\" + resolved
+    return resolved
