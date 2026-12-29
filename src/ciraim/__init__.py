@@ -23,8 +23,6 @@ high_dpi = False
 def run() -> bool:
     global high_dpi
 
-    print(high_dpi)
-
     import pathlib
     import random
 
@@ -52,7 +50,10 @@ def run() -> bool:
         )
 
     rl.init_window(1280, 720, "Ciraim")
-    rl.set_target_fps(360)
+    rl.set_target_fps(480)
+
+    fpses = [15, 30, 60, 120, 240, 480, 960, 0]
+    current_fps = 5
 
     rl.init_audio_device()
 
@@ -83,13 +84,15 @@ def run() -> bool:
 
     ctx.volume_hud.update()
 
-    draw_fps = False
+    draw_debug = False
 
     cursor = rl.load_texture(
         safe_path(pathlib.Path("resources") / "images" / "cursor.png")
     )
 
     rl.hide_cursor()
+
+    print(high_dpi)
 
     print("High DPI Status:", rl.is_window_state(rl.ConfigFlags.FLAG_WINDOW_HIGHDPI))
 
@@ -127,10 +130,14 @@ def run() -> bool:
 
             return True
 
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_RIGHT_BRACKET):
+            current_fps = (current_fps + 1) % len(fpses)
+            rl.set_target_fps(fpses[current_fps])
+
         if rl.is_key_pressed(rl.KeyboardKey.KEY_F1) or rl.is_key_pressed(
             rl.KeyboardKey.KEY_GRAVE
         ):
-            draw_fps = not draw_fps
+            draw_debug = not draw_debug
 
         if rl.is_file_dropped():
             new_maps = False
@@ -169,8 +176,33 @@ def run() -> bool:
 
         # TODO: bop play circle to bpm
 
-        if draw_fps:
-            rl.draw_fps(0, rl.get_screen_height() - 20)
+        if draw_debug:
+            rl.draw_text("Debug", 10, rl.get_screen_height() - 30, 20, rl.GREEN)
+            rl.draw_fps(100, rl.get_screen_height() - 30)
+            rl.draw_text(
+                f"{(rl.get_frame_time() * 1000):.2f} ms",
+                250,
+                rl.get_screen_height() - 30,
+                20,
+                rl.GREEN,
+            )
+            rl.draw_text(
+                f"{rl.get_screen_width()}x{rl.get_screen_height()}",
+                350,
+                rl.get_screen_height() - 30,
+                20,
+                rl.GREEN,
+            )
+            rl.draw_text(
+                f"{ctx.music_time:.2f} s",
+                500,
+                rl.get_screen_height() - 30,
+                20,
+                rl.GREEN,
+            )
+
+            if high_dpi:
+                rl.draw_text("High DPI", 650, rl.get_screen_height() - 30, 20, rl.GREEN)
 
         rl.end_drawing()
 
