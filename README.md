@@ -21,7 +21,7 @@ On Windows:
 
 or double click `play.bat`
 
-Press `=` to quit, `F11` for full screen, `F1` to show FPS. Scroll to change volume.
+Press `=` to quit, `F11` or `-` for full screen, `F1` or `~` to show FPS. Scroll to change volume.
 
 ## Importing beatmaps
 

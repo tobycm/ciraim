@@ -1,149 +1,156 @@
-import pathlib
-import random
-import threading
-
-import pyray as rl
-
-from ciraim.beatmaps import BeatmapsManager
-from ciraim.context import AppContext
-from ciraim.gui.volume import VolumeHUD
-from ciraim.rpc import discord_rpc_worker
-from ciraim.screens.song_select import SongSelectScreen
-from ciraim.screens.start import StartScreen
-from ciraim.settings import Settings
-from ciraim.utils import centipede
-
 # width = 1280
 # height = 720
 
 # benched with Centipede Knife Party 6361 notes
 
-print("Hello from ciraim!")
-
-DISCORD_CLIENT_ID = "1586601173174194239"
-
-rpc_thread = threading.Thread(
-    target=discord_rpc_worker, args=(DISCORD_CLIENT_ID,), daemon=True
-)
-rpc_thread.start()
-
-rl.set_config_flags(
-    rl.ConfigFlags.FLAG_WINDOW_HIGHDPI
-    | rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
-    | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
-)
-rl.init_window(1280, 720, "Ciraim")
-rl.set_target_fps(360)
-
-rl.init_audio_device()
-
-
-rl.set_exit_key(rl.KeyboardKey.KEY_EQUAL)
-
-beatmaps_manager = BeatmapsManager()
-
-
-random_song = random.choice(
-    [song for song in beatmaps_manager.search_beatmaps() if song != centipede]
-)
-
-beatmap = beatmaps_manager.load_beatmap(random_song)
-music = rl.load_music_stream(beatmap.music)
-
-start_screen = StartScreen.create(beatmap)
-start_screen.starting_music_timer = 2.0
-
-ctx = AppContext(
-    beatmap=beatmap,
-    music=music,
-    volume_hud=VolumeHUD([music], [], 25),
-    beatmaps_manager=beatmaps_manager,
-    screen=start_screen,
-    settings=Settings(),
-)
-
-ctx.screen.on_enter(ctx)
-
-ctx.volume_hud.update()
-
-draw_fps = False
-
-cursor = rl.load_texture(str(pathlib.Path("resources") / "images" / "cursor.png"))
-
-rl.hide_cursor()
-
-while not rl.window_should_close():
-    ctx.scroll_consumed = False
-    ctx.update()
-
-    if not ctx.scroll_consumed and (scroll := rl.get_mouse_wheel_move()) != 0.0:
-        ctx.volume_hud.add(scroll)
-        ctx.volume_hud.reset_timer()
-
-    # alt+enter for toggle fullscreen
-    if rl.is_key_pressed(rl.KeyboardKey.KEY_F11):
-        if rl.is_window_maximized():
-            rl.restore_window()
-        else:
-            rl.maximize_window()
-
-        if isinstance(ctx.screen, SongSelectScreen):
-            ctx.screen.scroll_offset = 0.0
-
-    if rl.is_key_pressed(rl.KeyboardKey.KEY_F1):
-        draw_fps = not draw_fps
-
-    if rl.is_file_dropped():
-        new_maps = False
-
-        dropped = rl.load_dropped_files()
-        for i in range(dropped.count):
-            path: str = rl.ffi.string(dropped.paths[i]).decode()
-            if not path.endswith(".osz") and not path.endswith(".zip"):
-                continue
-            print("Dropped:", path)
-
-            ctx.beatmaps_manager.import_beatmap(path)
-            new_maps = True
-
-        if new_maps:
-            ctx.beatmaps_manager.search_beatmaps()
-            if isinstance(ctx.screen, SongSelectScreen):
-                ctx.switch_to_song_select(ctx.beatmap)
-
-        rl.unload_dropped_files(dropped)
-
-    rl.begin_drawing()
-
-    rl.clear_background(rl.BLACK)
-
-    ctx.draw()
-
-    # rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
-
-    rl.draw_texture(
-        cursor,
-        rl.get_mouse_x() - cursor.width // 2,
-        rl.get_mouse_y() - cursor.height // 2,
-        rl.WHITE,
-    )
-
-    # TODO: bop play circle to bpm
-
-    if draw_fps:
-        rl.draw_fps(0, rl.get_screen_height() - 20)
-
-    rl.end_drawing()
-
-
-ctx.screen.on_exit(ctx)
-
-rl.unload_music_stream(ctx.music)
-rl.unload_texture(cursor)
-
-rl.close_audio_device()
-rl.close_window()
-
 
 def main():
-    pass
+    import pathlib
+    import random
+    import threading
+
+    import pyray as rl
+
+    from ciraim.beatmaps import BeatmapsManager
+    from ciraim.context import AppContext
+    from ciraim.gui.volume import VolumeHUD
+    from ciraim.rpc import discord_rpc_worker
+    from ciraim.screens.song_select import SongSelectScreen
+    from ciraim.screens.start import StartScreen
+    from ciraim.settings import Settings
+    from ciraim.utils import centipede
+
+    print("Hello from ciraim!")
+
+    DISCORD_CLIENT_ID = "1586601173174194239"
+
+    rpc_thread = threading.Thread(
+        target=discord_rpc_worker, args=(DISCORD_CLIENT_ID,), daemon=True
+    )
+    rpc_thread.start()
+
+    rl.set_config_flags(
+        rl.ConfigFlags.FLAG_WINDOW_HIGHDPI
+        | rl.ConfigFlags.FLAG_WINDOW_RESIZABLE
+        | rl.ConfigFlags.FLAG_WINDOW_UNDECORATED
+    )
+    rl.init_window(1280, 720, "Ciraim")
+    rl.set_target_fps(360)
+
+    rl.init_audio_device()
+
+    rl.set_exit_key(rl.KeyboardKey.KEY_EQUAL)
+
+    beatmaps_manager = BeatmapsManager()
+
+    random_song = random.choice(
+        [song for song in beatmaps_manager.search_beatmaps() if song != centipede]
+    )
+
+    beatmap = beatmaps_manager.load_beatmap(random_song)
+    music = rl.load_music_stream(beatmap.music)
+
+    start_screen = StartScreen.create(beatmap)
+    start_screen.starting_music_timer = 2.0
+
+    ctx = AppContext(
+        beatmap=beatmap,
+        music=music,
+        volume_hud=VolumeHUD([music], [], 25),
+        beatmaps_manager=beatmaps_manager,
+        screen=start_screen,
+        settings=Settings.load(pathlib.Path("settings.json")),
+    )
+
+    ctx.screen.on_enter(ctx)
+
+    ctx.volume_hud.update()
+
+    draw_fps = False
+
+    cursor = rl.load_texture(str(pathlib.Path("resources") / "images" / "cursor.png"))
+
+    rl.hide_cursor()
+
+    before_fullscreen = (rl.get_screen_width(), rl.get_screen_height())
+    monitor = rl.get_current_monitor()
+    monitor_size = rl.get_monitor_width(monitor), rl.get_monitor_height(monitor)
+
+    while not rl.window_should_close():
+        ctx.scroll_consumed = False
+        ctx.update()
+
+        if not ctx.scroll_consumed and (scroll := rl.get_mouse_wheel_move()) != 0.0:
+            ctx.volume_hud.add(scroll)
+            ctx.volume_hud.reset_timer()
+
+        # f11 for toggle fullscreen (chromebooks doesnt have f11)
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_F11) or rl.is_key_pressed(
+            rl.KeyboardKey.KEY_MINUS
+        ):
+            if rl.is_window_fullscreen():
+                rl.set_window_size(*before_fullscreen)
+            else:
+                before_fullscreen = (rl.get_screen_width(), rl.get_screen_height())
+                rl.set_window_size(*monitor_size)
+
+            print(f"Window size: {rl.get_screen_width()}x{rl.get_screen_height()}")
+            rl.toggle_fullscreen()
+
+            if isinstance(ctx.screen, SongSelectScreen):
+                ctx.screen.scroll_offset = 0.0
+
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_F1) or rl.is_key_pressed(
+            rl.KeyboardKey.KEY_GRAVE
+        ):
+            draw_fps = not draw_fps
+
+        if rl.is_file_dropped():
+            new_maps = False
+
+            dropped = rl.load_dropped_files()
+            for i in range(dropped.count):
+                path: str = rl.ffi.string(dropped.paths[i]).decode()
+                if not path.endswith(".osz") and not path.endswith(".zip"):
+                    continue
+                print("Dropped:", path)
+
+                ctx.beatmaps_manager.import_beatmap(path)
+                new_maps = True
+
+            if new_maps:
+                ctx.beatmaps_manager.search_beatmaps()
+                if isinstance(ctx.screen, SongSelectScreen):
+                    ctx.switch_to_song_select(ctx.beatmap)
+
+            rl.unload_dropped_files(dropped)
+
+        rl.begin_drawing()
+
+        rl.clear_background(rl.BLACK)
+
+        ctx.draw()
+
+        # rl.draw_circle_v(rl.get_mouse_position(), 6, rl.color_alpha(rl.LIME, 0.5))
+
+        rl.draw_texture(
+            cursor,
+            rl.get_mouse_x() - cursor.width // 2,
+            rl.get_mouse_y() - cursor.height // 2,
+            rl.WHITE,
+        )
+
+        # TODO: bop play circle to bpm
+
+        if draw_fps:
+            rl.draw_fps(0, rl.get_screen_height() - 20)
+
+        rl.end_drawing()
+
+    ctx.screen.on_exit(ctx)
+
+    rl.unload_music_stream(ctx.music)
+    rl.unload_texture(cursor)
+
+    rl.close_audio_device()
+    rl.close_window()
