@@ -62,7 +62,9 @@ class ScoreScreen(Screen):
 
     @override
     def update(self, context: AppContext):
-        pass
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_ESCAPE):
+            context.switch_to_song_select(context.beatmap)
+            return
 
     @override
     def draw(self, context: AppContext):

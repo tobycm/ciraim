@@ -93,7 +93,7 @@ def run() -> bool:
 
     print("High DPI Status:", rl.is_window_state(rl.ConfigFlags.FLAG_WINDOW_HIGHDPI))
 
-    while not rl.window_should_close():
+    while not rl.window_should_close() and not ctx.quit:
         ctx.scroll_consumed = False
         ctx.update()
 

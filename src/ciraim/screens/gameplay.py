@@ -227,7 +227,10 @@ class GameplayScreen(Screen):
             for note in self.play_circle.notes:
                 note.judged = False
 
+            context.music_time = 0.0
+
             self.playing = True
+
             return
 
         rl.draw_rectangle(

@@ -46,6 +46,8 @@ class AppContext:
 
     scroll_consumed: bool = False
 
+    quit: bool = False
+
     # remember to call on_enter for the first screen when using this context
 
     def apply_settings(self):

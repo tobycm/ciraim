@@ -6,8 +6,8 @@ import pathlib
 
 import pyray as rl
 
-low_cortisol = "2510616 TIA feat. Le Thien Hieu - Ai Dua Em Ve (Cukak Remix) (Agnes Tachyon Low Cortisol Edit) (Cut Ver.)"
-suisei = "1742920 Hoshimachi Suisei - TALALALALALALALALALALALAAAAA LALAAAAAAAAAAAAA"
+low_cortisol = "2510616 Low Cortisol"
+suisei = "1742920 TALALALALALALALALALALALAAAAA"
 centipede = "150945 Knife Party - Centipede"
 
 

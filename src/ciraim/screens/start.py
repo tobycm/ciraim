@@ -94,6 +94,10 @@ class StartScreen(Screen):
 
     @override
     def update(self, context: AppContext):
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_ESCAPE):
+            context.quit = True
+            return
+
         new_beatmap: Beatmap | None = None
         if rl.is_key_pressed(rl.KeyboardKey.KEY_LEFT):
             new_beatmap = context.beatmaps_manager.load_beatmap(

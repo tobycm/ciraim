@@ -51,8 +51,12 @@ class SongSelectScreen(Screen):
 
     @override
     def update(self, context: AppContext):
+        if rl.is_key_pressed(rl.KeyboardKey.KEY_ESCAPE):
+            context.switch_to_start(context.beatmap)
+            return
+
         scroll = rl.get_mouse_wheel_move()
-        self.scroll_offset += -scroll * 20
+        self.scroll_offset += -scroll * 50
         self.scroll_offset = max(0, min(self.scroll_offset, self.max_scroll))
 
         context.scroll_consumed = True
