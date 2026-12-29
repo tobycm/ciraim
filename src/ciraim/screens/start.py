@@ -1,3 +1,4 @@
+import pathlib
 import random
 from dataclasses import dataclass
 from typing import override
@@ -39,7 +40,9 @@ class StartScreen(Screen):
 
         rl.unload_image(background_image)
 
-        hitsound_sound = rl.load_sound("resources/sounds/soft-hitclap.wav")
+        hitsound_sound = rl.load_sound(
+            str(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
+        )
 
         return StartScreen(
             hitsound_sound=hitsound_sound,
@@ -124,10 +127,9 @@ class StartScreen(Screen):
         if new_beatmap is not None:
             self.load_new_beatmap(context, new_beatmap)
 
-        now = rl.get_music_time_played(context.music)
-        now_ms = round(now * 1000)
+        now_ms = round(context.music_time * 1000)
 
-        for note in self.play_circle.get_notes_window(now):
+        for note in self.play_circle.get_notes_window(context.music_time):
             # miss
             if now_ms > note.hit_object.start_time + 100 and not note.judged:
                 note.judged = True
@@ -154,13 +156,13 @@ class StartScreen(Screen):
     def draw(self, context: AppContext):
         draw_cover(self.background)
         self.play_circle.draw_play_circle()
-        self.play_circle.draw_notes(rl.get_music_time_played(context.music))
+        self.play_circle.draw_notes(context.music_time)
         self.draw_play_button(context)
 
         rl.draw_text("Welcome to ciraim!", 10, 10, 64, rl.WHITE)
 
         self.progress_hud.draw(
-            rl.get_music_time_played(context.music),
+            context.music_time,
             rl.get_music_time_length(context.music),
         )
 
@@ -225,3 +227,4 @@ class StartScreen(Screen):
 
         rl.unload_sound_alias(self.hitsound)
         rl.unload_sound(self.hitsound_sound)
+        rl.unload_texture(self.background)

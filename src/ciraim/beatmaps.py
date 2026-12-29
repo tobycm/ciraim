@@ -1,5 +1,6 @@
 import math
 import os
+import pathlib
 import zipfile
 from dataclasses import dataclass
 from typing import Tuple
@@ -69,11 +70,11 @@ class Beatmap:
         return self.cache_difficulty
 
 
-def find_file_by_extension(folder: str, extension: str) -> str:
+def find_file_by_extension(folder: pathlib.Path, extension: str) -> pathlib.Path:
     for file in os.listdir(folder):
         if file.endswith(extension):
-            return f"{folder}/{file}"
-    return ""
+            return folder / file
+    return pathlib.Path()
 
 
 # handle loading, managing list of beatmaps, importing, and load caching
@@ -82,7 +83,7 @@ class BeatmapsManager:
     beatmaps: list[Beatmap]
     songs: list[str]
     beatmap_cache: dict[str, Beatmap]
-    beatmaps_folder: str = "resources/beatmaps"
+    beatmaps_folder: pathlib.Path = pathlib.Path("resources") / "beatmaps"
 
     def __init__(self):
         self.beatmaps = []
@@ -102,19 +103,19 @@ class BeatmapsManager:
         if self.beatmap_cache.get(song) is not None:
             return self.beatmap_cache[song]
 
-        beatmap_folder = f"{self.beatmaps_folder}/{song}"
+        beatmap_folder = self.beatmaps_folder / song
 
         osu_filepath = find_file_by_extension(beatmap_folder, ".osu")
-        osu_file = OsuFile(osu_filepath)
+        osu_file = OsuFile(str(osu_filepath))
         osu_file.parse_file()
 
         beatmap = Beatmap(
             osu_file,
             song,
-            f"{beatmap_folder}/{osu_file.background_file}"
+            str(beatmap_folder / osu_file.background_file)
             if osu_file.background_file
             else None,
-            f"{beatmap_folder}/{osu_file.audio_filename}",
+            str(beatmap_folder / osu_file.audio_filename),
             [
                 rl.Color(r, g, b, 255)
                 for k, (r, g, b) in osu_file.colours.items()
@@ -134,24 +135,22 @@ class BeatmapsManager:
         self.songs = [
             f
             for f in os.listdir(self.beatmaps_folder)
-            if os.path.isdir(f"{self.beatmaps_folder}/{f}")
+            if os.path.isdir(self.beatmaps_folder / f)
         ]
         return self.songs
 
     def import_beatmap(self, path: str) -> bool:
         destination_folder = (
-            f"{self.beatmaps_folder}/{os.path.splitext(os.path.basename(path))[0]}"
+            self.beatmaps_folder / os.path.splitext(os.path.basename(path))[0]
         )
 
         with zipfile.ZipFile(path, "r") as zip:
-            zip.extractall(
-                f"{self.beatmaps_folder}/{os.path.splitext(os.path.basename(path))[0]}"
-            )
+            zip.extractall(destination_folder)
 
         osu_files: list[Tuple[OsuFile, str]] = [
             (
-                OsuFile(f"{destination_folder}/{file}").parse_file(),
-                f"{destination_folder}/{file}",
+                OsuFile(str(destination_folder / file)).parse_file(),
+                str(destination_folder / file),
             )
             for file in os.listdir(destination_folder)
             if file.endswith(".osu")

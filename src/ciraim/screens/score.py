@@ -1,3 +1,4 @@
+import pathlib
 from dataclasses import dataclass
 from typing import override
 
@@ -41,13 +42,16 @@ class ScoreScreen(Screen):
             background_image = rl.gen_image_color(1, 1, rl.BLACK)
 
         background = rl.load_texture_from_image(background_image)
+        rl.set_texture_filter(background, rl.TextureFilter.TEXTURE_FILTER_BILINEAR)
 
         rl.unload_image(background_image)
 
         return ScoreScreen(
             beatmap=beatmap,
             score=score,
-            congrats=rl.load_sound("resources/sounds/yay.mp3"),
+            congrats=rl.load_sound(
+                str(pathlib.Path("resources") / "sounds" / "yay.mp3")
+            ),
             background=background,
         )
 
@@ -98,7 +102,7 @@ class ScoreScreen(Screen):
             rl.GOLD
             if self.score.grade == "S"
             else rl.GREEN
-            if self.score.grade == "A"
+            if self.score.grade == "A" or self.score.grade == "A+"
             else rl.WHITE,
         )
 

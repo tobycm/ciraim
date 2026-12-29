@@ -1,3 +1,4 @@
+import pathlib
 import random
 import threading
 
@@ -67,7 +68,7 @@ ctx.volume_hud.update()
 
 draw_fps = False
 
-cursor = rl.load_texture("resources/images/cursor.png")
+cursor = rl.load_texture(str(pathlib.Path("resources") / "images" / "cursor.png"))
 
 rl.hide_cursor()
 

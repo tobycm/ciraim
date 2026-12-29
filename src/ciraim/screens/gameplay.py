@@ -1,3 +1,4 @@
+import pathlib
 from dataclasses import dataclass
 from typing import override
 
@@ -38,7 +39,9 @@ class GameplayScreen(Screen):
 
     @staticmethod
     def create(beatmap: Beatmap) -> "GameplayScreen":
-        hitsound_sound = rl.load_sound("resources/sounds/soft-hitclap.wav")
+        hitsound_sound = rl.load_sound(
+            str(pathlib.Path("resources") / "sounds" / "soft-hitclap.wav")
+        )
 
         background: rl.Texture
         blurred_background: rl.Texture
@@ -144,15 +147,15 @@ class GameplayScreen(Screen):
             )
 
             context.switch_to_score(context.beatmap, score)
+            return
 
         if not self.playing:
             return
 
-        now = rl.get_music_time_played(context.music)
-        now_ms = round(now * 1000)
+        now_ms = round(context.music_time * 1000)
 
         # score on note hit
-        for note in self.play_circle.get_notes_window(now):
+        for note in self.play_circle.get_notes_window(context.music_time):
             # miss
             if now_ms > note.hit_object.start_time + 100 and not note.judged:
                 self.combo_hud.break_combo()
@@ -174,16 +177,16 @@ class GameplayScreen(Screen):
 
     @override
     def draw(self, context: AppContext):
-        now = rl.get_music_time_played(context.music)
-
         draw_cover(self.background if self.playing else self.blurred_background)
 
         if self.playing:
             self.play_circle.draw_play_circle()
 
             self.hp_hud.draw()
-            self.play_circle.draw_notes(now)
-            self.progress_hud.draw(now, rl.get_music_time_length(context.music))
+            self.play_circle.draw_notes(context.music_time)
+            self.progress_hud.draw(
+                context.music_time, rl.get_music_time_length(context.music)
+            )
             self.combo_hud.draw()
 
         if not self.playing:
@@ -220,6 +223,9 @@ class GameplayScreen(Screen):
 
             rl.stop_music_stream(context.music)
             rl.play_music_stream(context.music)
+
+            for note in self.play_circle.notes:
+                note.judged = False
 
             self.playing = True
             return

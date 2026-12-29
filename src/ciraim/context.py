@@ -40,6 +40,7 @@ class AppContext:
 
     beatmap: Beatmap
     music: rl.Music
+    music_time: float = 0.0
 
     rpc_queue: Queue[RPCUpdate] = ciraim.rpc.rpc_queue
 
@@ -79,6 +80,16 @@ class AppContext:
 
     def update(self):
         rl.update_music_stream(self.music)
+
+        if rl.is_music_stream_playing(self.music):
+            self.music_time += rl.get_frame_time()
+            audio_time = rl.get_music_time_played(self.music)
+
+            drift = audio_time - self.music_time
+            if abs(drift) > 0.1:
+                self.music_time = audio_time
+            else:
+                self.music_time += drift * min(1.0, rl.get_frame_time() * 5.0)
 
         self.screen.update(self)
 
