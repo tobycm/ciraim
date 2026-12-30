@@ -1,6 +1,6 @@
 import pathlib
 from dataclasses import dataclass
-from typing import override
+from typing import Literal, override
 
 import pyray as rl
 from pypresence.types import ActivityType
@@ -31,8 +31,7 @@ class GameplayScreen(Screen):
 
     yay_played: bool = True
 
-    playing: bool = True  # not playing is paused
-    # state: Literal["playing", "paused"] = "playing"
+    state: Literal["starting", "playing", "paused"] = "starting"
 
     background_blurred: bool = False
 
@@ -110,8 +109,9 @@ class GameplayScreen(Screen):
             }
         )
 
+        context.music_time = -2.0
+
         rl.stop_music_stream(context.music)
-        rl.play_music_stream(context.music)
 
     def grade(self, accuracy: float) -> str:
         if accuracy == 100.0:
@@ -129,14 +129,21 @@ class GameplayScreen(Screen):
     @override
     def update(self, context: AppContext):
         if rl.is_key_pressed(rl.KeyboardKey.KEY_ESCAPE):
-            if self.playing:
+            if self.state == "playing":
                 rl.pause_music_stream(context.music)
+                self.state = "paused"
             else:
                 rl.resume_music_stream(context.music)
+                self.state = "playing"
 
-            self.playing = not self.playing
+        if self.state == "starting":
+            if context.music_time < 0:
+                context.music_time += rl.get_frame_time()
+            else:
+                rl.play_music_stream(context.music)
+                self.state = "playing"
 
-        if not rl.is_music_stream_playing(context.music) and self.playing:
+        if not rl.is_music_stream_playing(context.music) and self.state == "playing":
             accuracy = self.combo_hud.notes_hit / len(self.play_circle.notes) * 100
 
             score = Score(
@@ -150,7 +157,7 @@ class GameplayScreen(Screen):
             context.switch_to_score(context.beatmap, score)
             return
 
-        if not self.playing:
+        if self.state != "playing":
             return
 
         now_ms = round(context.music_time * 1000)
@@ -178,9 +185,11 @@ class GameplayScreen(Screen):
 
     @override
     def draw(self, context: AppContext):
-        draw_cover(self.background if self.playing else self.blurred_background)
+        draw_cover(
+            self.background if self.state != "paused" else self.blurred_background
+        )
 
-        if self.playing:
+        if self.state == "playing" or self.state == "starting":
             self.play_circle.draw_play_circle()
 
             self.hp_hud.draw()
@@ -190,7 +199,7 @@ class GameplayScreen(Screen):
             )
             self.combo_hud.draw()
 
-        if not self.playing:
+        if self.state == "paused":
             self.draw_paused(context)
 
     def draw_paused(self, context: AppContext):
@@ -221,9 +230,9 @@ class GameplayScreen(Screen):
             for note in self.play_circle.notes:
                 note.judged = False
 
-            context.music_time = 0.0
+            context.music_time = -2.0
 
-            self.playing = True
+            self.state = "starting"
 
             return
 

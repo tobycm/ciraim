@@ -6,6 +6,9 @@ import pyray as rl
 @dataclass
 class ProgressHUD:
     def draw(self, now, length):
+        if now < 0:
+            now = 0
+
         minutes = int(now // 60)
         seconds = int(now % 60)
 

@@ -92,11 +92,12 @@ class AppContext:
             self.music_time += rl.get_frame_time()
             audio_time = rl.get_music_time_played(self.music)
 
-            drift = audio_time - self.music_time
-            if abs(drift) > 0.1:
-                self.music_time = audio_time
-            else:
-                self.music_time += drift * min(1.0, rl.get_frame_time() * 5.0)
+            if self.music_time > 0:
+                drift = audio_time - self.music_time
+                if abs(drift) > 0.1:
+                    self.music_time = audio_time
+                else:
+                    self.music_time += drift * min(1.0, rl.get_frame_time() * 5.0)
 
         self.screen.update(self)
 
