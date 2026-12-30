@@ -52,9 +52,6 @@ def run() -> bool:
     rl.init_window(1280, 720, "Ciraim")
     rl.set_target_fps(480)
 
-    fpses = [15, 30, 60, 120, 240, 480, 960, 0]
-    current_fps = 5
-
     rl.init_audio_device()
 
     rl.set_exit_key(rl.KeyboardKey.KEY_EQUAL)
@@ -71,18 +68,22 @@ def run() -> bool:
     start_screen = StartScreen.create(beatmap)
     start_screen.starting_music_timer = 2.0
 
+    settings_file = pathlib.Path("ciraim-settings.json")
+
     ctx = AppContext(
         beatmap=beatmap,
         music=music,
-        volume_hud=VolumeHUD([music], [], 25),
+        volume_hud=VolumeHUD([music], [], 25.0),
         beatmaps_manager=beatmaps_manager,
         screen=start_screen,
-        settings=Settings.load(pathlib.Path("settings.json")),
+        settings=Settings.load(settings_file),
     )
+
+    print("Settings loaded successfully from", safe_path(settings_file))
 
     ctx.screen.on_enter(ctx)
 
-    ctx.volume_hud.update()
+    ctx.volume_hud.update(ctx.settings.volume)
 
     draw_debug = False
 
@@ -100,9 +101,15 @@ def run() -> bool:
         ctx.scroll_consumed = False
         ctx.update()
 
+        if not ctx.volume_hud._saved and ctx.volume_hud._save_timer <= 0:
+            ctx.settings.save(settings_file)
+            ctx.volume_hud._saved = True
+
         if not ctx.scroll_consumed and (scroll := rl.get_mouse_wheel_move()) != 0.0:
-            ctx.volume_hud.add(scroll)
-            ctx.volume_hud.reset_timer()
+            ctx.settings.volume = min(100, max(0, ctx.settings.volume + scroll))
+            ctx.volume_hud.update(ctx.settings.volume)
+            ctx.volume_hud.reset_animation_timer()
+            ctx.volume_hud.reset_save_debounce()
 
         # f11 for toggle fullscreen (chromebooks doesnt have f11)
         if rl.is_key_pressed(rl.KeyboardKey.KEY_F11) or rl.is_key_pressed(
@@ -130,9 +137,9 @@ def run() -> bool:
 
             return True
 
-        if rl.is_key_pressed(rl.KeyboardKey.KEY_RIGHT_BRACKET):
-            current_fps = (current_fps + 1) % len(fpses)
-            rl.set_target_fps(fpses[current_fps])
+        # if rl.is_key_pressed(rl.KeyboardKey.KEY_RIGHT_BRACKET):
+        #     current_fps = (current_fps + 1) % len(fpses)
+        #     rl.set_target_fps(fpses[current_fps])
 
         if rl.is_key_pressed(rl.KeyboardKey.KEY_F1) or rl.is_key_pressed(
             rl.KeyboardKey.KEY_GRAVE

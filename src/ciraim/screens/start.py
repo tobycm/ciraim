@@ -7,6 +7,7 @@ import pyray as rl
 
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext, Screen
+from ciraim.gui.button import draw_button, is_clicked
 from ciraim.gui.progress import ProgressHUD
 from ciraim.gui.start_play_circle import StartPlayCircleHUD
 from ciraim.utils import centipede, draw_cover, mouse_angle, safe_path
@@ -58,7 +59,7 @@ class StartScreen(Screen):
         context.music.looping = False
 
         context.volume_hud.sounds.append(self.hitsound)
-        context.volume_hud.update()
+        context.volume_hud.update(context.settings.volume)
 
     def load_new_beatmap(self, context: AppContext, beatmap: Beatmap):
         rl.unload_texture(self.background)
@@ -71,7 +72,7 @@ class StartScreen(Screen):
         context.music.looping = False
 
         context.volume_hud.musics.append(context.music)
-        context.volume_hud.update()
+        context.volume_hud.update(context.settings.volume)
 
         background_image = (
             rl.load_image(context.beatmap.background)
@@ -162,8 +163,6 @@ class StartScreen(Screen):
         self.play_circle.draw_play_circle()
         self.play_circle.draw_notes(context.music_time)
 
-        self.draw_play_button(context)
-
         rl.draw_text("Welcome to ciraim!", 10, 10, 64, rl.WHITE)
 
         self.progress_hud.draw(
@@ -178,6 +177,21 @@ class StartScreen(Screen):
             28,
             rl.WHITE,
         )
+
+        settings_button = rl.Rectangle(
+            rl.get_screen_width() - 200 - 10,
+            rl.get_screen_height() // 2 - 100 // 2 - 100 - 20,
+            200,
+            100,
+        )
+
+        draw_button(settings_button, "Settings", font_size=36)
+
+        if is_clicked(settings_button):
+            context.switch_to_settings()
+            return
+
+        self.draw_play_button(context)
 
     # special button, dont replace with draw_button
     def draw_play_button(self, context: AppContext):

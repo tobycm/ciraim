@@ -59,7 +59,7 @@ class ScoreScreen(Screen):
     @override
     def on_enter(self, context: AppContext):
         context.volume_hud.sounds.append(self.congrats)
-        context.volume_hud.update()
+        context.volume_hud.update(context.settings.volume)
 
     @override
     def update(self, context: AppContext):

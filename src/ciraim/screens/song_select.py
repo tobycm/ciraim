@@ -74,7 +74,7 @@ class SongSelectScreen(Screen):
 
         context.music = rl.load_music_stream(beatmap.music)
         context.volume_hud.musics.append(context.music)
-        context.volume_hud.update()
+        context.volume_hud.update(context.settings.volume)
         background_image = (
             rl.load_image(beatmap.background)
             if beatmap.background is not None

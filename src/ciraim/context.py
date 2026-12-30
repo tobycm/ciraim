@@ -65,6 +65,11 @@ class AppContext:
 
         self.switch_screen(StartScreen.create(beatmap))
 
+    def switch_to_settings(self):
+        from ciraim.screens.settings import SettingsScreen
+
+        self.switch_screen(SettingsScreen())
+
     def switch_to_song_select(self, beatmap: Beatmap):
         from ciraim.screens.song_select import SongSelectScreen
 
@@ -97,4 +102,4 @@ class AppContext:
 
     def draw(self):
         self.screen.draw(self)
-        self.volume_hud.draw()
+        self.volume_hud.draw(self.settings.volume)

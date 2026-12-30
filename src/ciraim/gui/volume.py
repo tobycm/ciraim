@@ -1,6 +1,10 @@
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import pyray as rl
+
+if TYPE_CHECKING:
+    pass
 
 
 @dataclass
@@ -8,41 +12,41 @@ class VolumeHUD:
     musics: list[rl.Music]
     sounds: list[rl.Sound]
 
-    volume: float = 50.0
-    timer: float = 0.0
-    radius: int = 50
+    animation_timer: float = 2.5
+    save_debounce: float = 2.0
 
-    def add(self, delta: float):
-        self.volume += delta
-        self.update()
+    _timer: float = 0.0
+    _save_timer: float = 0.0
+    _saved: bool = True
+    radius: int = 50
 
     def update(
         self,
-        volume: float | None = None,
+        volume: float,
         musics: list[rl.Music] | None = None,
         sounds: list[rl.Sound] | None = None,
     ):
-        if volume is None:
-            volume = self.volume
         if musics is None:
             musics = self.musics
         if sounds is None:
             sounds = self.sounds
 
-        self.volume = min(100, max(0, volume))
-
         for music in musics:
-            rl.set_music_volume(music, self.volume / 100.0)
+            rl.set_music_volume(music, volume / 100.0)
 
         for sound in sounds:
-            rl.set_sound_volume(sound, self.volume / 100.0)
+            rl.set_sound_volume(sound, volume / 100.0)
 
-    def reset_timer(self):
-        self.timer = 2.5
+    def reset_animation_timer(self):
+        self._timer = self.animation_timer
 
-    def draw(self):
+    def reset_save_debounce(self):
+        self._save_timer = self.save_debounce
+        self._saved = False
+
+    def draw(self, volume: float):
         # draw volume
-        color = rl.color_alpha(rl.WHITE, min(self.timer, 1.0))
+        color = rl.color_alpha(rl.WHITE, min(self._timer, 1.0))
 
         rl.draw_ring(
             (10 + self.radius, rl.get_screen_height() // 2),
@@ -59,18 +63,21 @@ class VolumeHUD:
             self.radius - 6,
             self.radius,
             -240,
-            -240 + self.volume / 100.0 * 300,
+            -240 + volume / 100.0 * 300,
             32,
             color,
         )
 
         rl.draw_text(
-            f"{self.volume:.0f}",
-            10 + self.radius - rl.measure_text(f"{self.volume:.0f}", 20) // 2,
+            f"{volume:.0f}",
+            10 + self.radius - rl.measure_text(f"{volume:.0f}", 20) // 2,
             rl.get_screen_height() // 2 - 10,
             20,
             color,
         )
 
-        if self.timer > 0:
-            self.timer -= rl.get_frame_time()
+        if self._timer > 0:
+            self._timer -= rl.get_frame_time()
+
+        if self._save_timer > 0:
+            self._save_timer -= rl.get_frame_time()

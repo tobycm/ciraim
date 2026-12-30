@@ -94,7 +94,7 @@ class GameplayScreen(Screen):
         context.music.looping = False
 
         context.volume_hud.sounds.append(self.hitsound)
-        context.volume_hud.update()
+        context.volume_hud.update(context.settings.volume)
 
         context.rpc_queue.put(
             {

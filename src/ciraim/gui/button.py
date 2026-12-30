@@ -5,7 +5,7 @@ def draw_button(
     rectangle: rl.Rectangle,
     text: str,
     color: rl.Color = rl.SKYBLUE,
-    font_size: int = 20,
+    font_size: int = 48,
     text_color: rl.Color = rl.WHITE,
     border_color: rl.Color = rl.WHITE,
 ):
