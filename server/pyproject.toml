@@ -1,0 +1,23 @@
+[project]
+name = "ciraim-server"
+version = "0.1.0"
+description = "a server for anything ciraim related, except web ehe"
+readme = "README.md"
+authors = [
+    { name = "Toby Cm", email = "toby@vsus.app" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "fastapi>=0.170.8",
+    "sqlmodel>=0.0.66",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+ciraim-server = "ciraim-server:main"
+server = "ciraim-server:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
