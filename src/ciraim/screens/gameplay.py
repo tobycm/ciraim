@@ -7,6 +7,7 @@ from pypresence.types import ActivityType
 
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext, Screen
+from ciraim.gui.button import draw_button, is_clicked
 from ciraim.gui.combo import ComboHUD
 from ciraim.gui.hp import HPHUD
 from ciraim.gui.play_circle import PlayCircleHUD
@@ -201,10 +202,6 @@ class GameplayScreen(Screen):
             rl.WHITE,
         )
 
-        self.draw_restart_button(context)
-        self.draw_quit_button(context)
-
-    def draw_restart_button(self, context: AppContext):
         restart_button = rl.Rectangle(
             rl.get_screen_width() // 2 - 200 // 2,
             rl.get_screen_height() // 2,
@@ -212,12 +209,9 @@ class GameplayScreen(Screen):
             70,
         )
 
-        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), restart_button)
-        clicked = hovered and rl.is_mouse_button_pressed(
-            rl.MouseButton.MOUSE_BUTTON_LEFT
-        )
+        draw_button(restart_button, "Restart")
 
-        if clicked:
+        if is_clicked(restart_button):
             self.hp_hud = HPHUD()
             self.combo_hud = ComboHUD()
 
@@ -233,34 +227,6 @@ class GameplayScreen(Screen):
 
             return
 
-        rl.draw_rectangle(
-            int(restart_button.x),
-            int(restart_button.y),
-            int(restart_button.width),
-            int(restart_button.height),
-            rl.SKYBLUE,
-        )
-
-        if hovered:
-            rl.draw_rectangle_lines_ex(
-                restart_button,
-                8,
-                rl.WHITE,
-            )
-
-        rl.draw_text(
-            "Restart",
-            int(
-                restart_button.x
-                + restart_button.width // 2
-                - rl.measure_text("Restart", 48) // 2
-            ),
-            int(restart_button.y + restart_button.height // 2 - 48 // 2),
-            48,
-            rl.WHITE,
-        )
-
-    def draw_quit_button(self, context: AppContext):
         quit_button = rl.Rectangle(
             rl.get_screen_width() // 2 - 200 // 2,
             rl.get_screen_height() // 2 + 90,
@@ -268,42 +234,12 @@ class GameplayScreen(Screen):
             70,
         )
 
-        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), quit_button)
-        clicked = hovered and rl.is_mouse_button_pressed(
-            rl.MouseButton.MOUSE_BUTTON_LEFT
-        )
+        draw_button(quit_button, "Quit")
 
-        if clicked:
+        if is_clicked(quit_button):
             context.switch_to_song_select(context.beatmap)
             rl.play_music_stream(context.music)
             return
-
-        rl.draw_rectangle(
-            int(quit_button.x),
-            int(quit_button.y),
-            int(quit_button.width),
-            int(quit_button.height),
-            rl.ORANGE,
-        )
-
-        if hovered:
-            rl.draw_rectangle_lines_ex(
-                quit_button,
-                8,
-                rl.WHITE,
-            )
-
-        rl.draw_text(
-            "Quit",
-            int(
-                quit_button.x
-                + quit_button.width // 2
-                - rl.measure_text("Quit", 48) // 2
-            ),
-            int(quit_button.y + quit_button.height // 2 - 48 // 2),
-            48,
-            rl.WHITE,
-        )
 
     @override
     def on_exit(self, context: AppContext):

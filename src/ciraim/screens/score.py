@@ -6,6 +6,7 @@ import pyray as rl
 
 from ciraim.beatmaps import Beatmap
 from ciraim.context import AppContext, Screen
+from ciraim.gui.button import draw_button, is_clicked
 from ciraim.score import Score
 from ciraim.utils import draw_cover, safe_path
 
@@ -108,10 +109,6 @@ class ScoreScreen(Screen):
             else rl.WHITE,
         )
 
-        self.draw_replay_button(context)
-        self.draw_back_button(context)
-
-    def draw_replay_button(self, context: AppContext):
         replay_button = rl.Rectangle(
             rl.get_screen_width() - 200 - 50,
             rl.get_screen_height() - 70 - 50,
@@ -119,43 +116,12 @@ class ScoreScreen(Screen):
             70,
         )
 
-        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), replay_button)
-        clicked = hovered and rl.is_mouse_button_pressed(
-            rl.MouseButton.MOUSE_BUTTON_LEFT
-        )
+        draw_button(replay_button, "Replay")
 
-        if clicked:
+        if is_clicked(replay_button):
             context.switch_to_gameplay(self.beatmap)
             return
 
-        rl.draw_rectangle(
-            int(replay_button.x),
-            int(replay_button.y),
-            int(replay_button.width),
-            int(replay_button.height),
-            rl.SKYBLUE,
-        )
-
-        if hovered:
-            rl.draw_rectangle_lines_ex(
-                replay_button,
-                8,
-                rl.WHITE,
-            )
-
-        rl.draw_text(
-            "Replay",
-            int(
-                replay_button.x
-                + replay_button.width // 2
-                - rl.measure_text("Replay", 48) // 2
-            ),
-            int(replay_button.y + replay_button.height // 2 - 48 // 2),
-            48,
-            rl.WHITE,
-        )
-
-    def draw_back_button(self, context: AppContext):
         back_button = rl.Rectangle(
             rl.get_screen_width() - 200 - 50 - 200 - 20,
             rl.get_screen_height() - 70 - 50,
@@ -163,41 +129,11 @@ class ScoreScreen(Screen):
             70,
         )
 
-        hovered = rl.check_collision_point_rec(rl.get_mouse_position(), back_button)
-        clicked = hovered and rl.is_mouse_button_pressed(
-            rl.MouseButton.MOUSE_BUTTON_LEFT
-        )
+        draw_button(back_button, "Back")
 
-        if clicked:
+        if is_clicked(back_button):
             context.switch_to_song_select(self.beatmap)
             return
-
-        rl.draw_rectangle(
-            int(back_button.x),
-            int(back_button.y),
-            int(back_button.width),
-            int(back_button.height),
-            rl.ORANGE,
-        )
-
-        if hovered:
-            rl.draw_rectangle_lines_ex(
-                back_button,
-                8,
-                rl.WHITE,
-            )
-
-        rl.draw_text(
-            "Back",
-            int(
-                back_button.x
-                + back_button.width // 2
-                - rl.measure_text("Back", 48) // 2
-            ),
-            int(back_button.y + back_button.height // 2 - 48 // 2),
-            48,
-            rl.WHITE,
-        )
 
     @override
     def on_exit(self, context: AppContext):

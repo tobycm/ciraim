@@ -22,6 +22,7 @@ class SettingsScreen(Screen):
     def draw(self, context: AppContext): ...
 
     def draw_fps_select(self, context: AppContext):
+
         rl.set_target_fps(context.settings.fps)
 
     @override

@@ -161,6 +161,7 @@ class StartScreen(Screen):
         draw_cover(self.background)
         self.play_circle.draw_play_circle()
         self.play_circle.draw_notes(context.music_time)
+
         self.draw_play_button(context)
 
         rl.draw_text("Welcome to ciraim!", 10, 10, 64, rl.WHITE)
@@ -178,6 +179,7 @@ class StartScreen(Screen):
             rl.WHITE,
         )
 
+    # special button, dont replace with draw_button
     def draw_play_button(self, context: AppContext):
         song_select_button = rl.Rectangle(
             rl.get_screen_width() - 200 - 10,
